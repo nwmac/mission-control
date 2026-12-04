@@ -1,0 +1,14 @@
+# ClusterIP only: no Ingress. Users reach this through Rancher + the
+# kube-apiserver service proxy; Rancher reaches /plugin/ in-cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "workbench.fullname" . }}
+  labels: {{- include "workbench.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector: {{- include "workbench.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: http

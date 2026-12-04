@@ -1,0 +1,23 @@
+query($ids: [ID!]!) {
+  nodes(ids: $ids) {
+    ... on ProjectV2Item {
+      id type updatedAt isArchived
+      content {
+        __typename
+        ... on Issue { number title url state updatedAt repository { nameWithOwner } }
+        ... on PullRequest { number title url state updatedAt repository { nameWithOwner } }
+        ... on DraftIssue { title updatedAt }
+      }
+      fieldValues(first: 50) {
+        nodes {
+          __typename
+          ... on ProjectV2ItemFieldSingleSelectValue { name optionId updatedAt field { ... on ProjectV2FieldCommon { name } } }
+          ... on ProjectV2ItemFieldIterationValue { title startDate duration field { ... on ProjectV2FieldCommon { name } } }
+          ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { name } } }
+          ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { name } } }
+          ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2FieldCommon { name } } }
+        }
+      }
+    }
+  }
+}

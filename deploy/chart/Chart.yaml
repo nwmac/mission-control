@@ -1,0 +1,20 @@
+apiVersion: v2
+name: mission-control
+description: >-
+  Mission Control: software projects, their releases, issues and workflow, in Rancher. The Go
+  backend and the Rancher UI extension it serves, in one image.
+type: application
+home: https://github.com/nwmac/mission-control
+icon: https://raw.githubusercontent.com/nwmac/mission-control/main/extension/pkg/workbench/assets/rocket-color.svg
+# Set by scripts/release.sh
+version: 0.1.0
+appVersion: "0.1.0"
+annotations:
+  # Rancher's Apps page: only in its own (local) cluster, where it must run, and always in
+  # namespace workbench as release workbench, where the extension looks for its backend
+  catalog.cattle.io/display-name: Mission Control
+  catalog.cattle.io/scope: management
+  catalog.cattle.io/namespace: workbench
+  catalog.cattle.io/release-name: workbench
+  catalog.cattle.io/rancher-version: ">= 2.15.0-0"
+  catalog.cattle.io/os: linux

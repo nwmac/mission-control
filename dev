@@ -1,0 +1,159 @@
+#!/usr/bin/env bash
+# Run the whole dev environment in one terminal:
+#
+#   +--------------------------+
+#   | backend   (okteto up)    |
+#   +--------------------------+
+#   | frontend  (yarn dev)     |
+#   +--------------------------+
+#   | s stops it all           |
+#   +--------------------------+
+#
+# Usage: ./dev          Settings: your shell, then .env (API, KUBECONFIG, KUBE_CONTEXT)
+# Works with macOS's bash 3.2.
+set -u
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+SELF=$ROOT/dev
+cd "$ROOT" || exit 1
+
+SESSION=workbench
+NS=workbench-dev
+PORT=8005
+CONTROL_ROWS=3
+
+# A private tmux server and no user config: cannot touch your other sessions.
+tm() { tmux -L "$SESSION" -f /dev/null "$@"; }
+die() { printf '\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
+say() { printf '\033[36m%s\033[0m\n' "$*"; }
+
+# make lets .env beat the shell, so pass the checked values on its command line.
+mk() { make --no-print-directory "$@" "API=$API" "KUBECONFIG=$KUBECONFIG" "KUBE_CONTEXT=$KUBE_CONTEXT" "DEV_NAMESPACE=$NS"; }
+
+descendants() { # PID...: each pid and everything below it
+  local p c
+  for p in "$@"; do echo "$p"; for c in $(pgrep -P "$p"); do descendants "$c"; done; done
+}
+
+# ---- what runs inside each pane -------------------------------------------------
+case "${1:-}" in
+  _backend)  mk dev-up; exit ;;
+  _frontend) mk ui-dev; exit ;;
+  _control)
+    # Only a display: tmux handles the keys (see below). macOS's bash cannot be relied on
+    # for that, its read re-enables Ctrl+C, which would kill this pane.
+    trap '' INT QUIT TSTP
+    stty -echo 2>/dev/null
+    printf '\033[2J\033[H  \033[1ms\033[0m stop everything   \033[1mb\033[0m restart backend   \033[1mf\033[0m restart frontend\n  https://127.0.0.1:%s/workbench' "$PORT"
+    while :; do sleep 3600; done ;;
+  _restart) # PANE: respawn it, and end what it leaves behind (okteto's sync runs detached)
+    old=$(descendants "$(tm display-message -p -t "$2" '#{pane_pid}')")
+    tm respawn-pane -k -t "$2"
+    sleep 1; kill $old 2>/dev/null
+    exit 0 ;;
+  "") ;;
+  *) sed -n '2,13p' "$SELF" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac
+
+# ---- settings -------------------------------------------------------------------
+from_env_file() { # KEY: print its value from .env, without executing the file
+  [ -f .env ] || return 0
+  sed -n "s/^$1=//p" .env | tail -1 | sed 's/[[:space:]]*$//; s/^"\(.*\)"$/\1/'
+}
+API=${API:-$(from_env_file API)}
+KUBECONFIG=${KUBECONFIG:-$(from_env_file KUBECONFIG)}
+KUBE_CONTEXT=${KUBE_CONTEXT:-$(from_env_file KUBE_CONTEXT)}
+API=${API%/}
+
+# ---- checks ---------------------------------------------------------------------
+if ! command -v tmux >/dev/null; then
+  command -v brew >/dev/null || die "tmux is needed for the split view. Install it, then run ./dev again."
+  printf 'tmux is needed for the split view. Run "brew install tmux" now? [y/N] '
+  read -r a; case "$a" in y|Y) brew install tmux || exit 1 ;; *) exit 1 ;; esac
+fi
+for c in okteto kubectl helm yarn node curl lsof; do command -v "$c" >/dev/null || die "$c is not installed or not on PATH"; done
+[ -n "$API" ] || die "API is not set: export API=https://your-rancher, or put it in .env"
+[ -n "$KUBECONFIG" ] || die "KUBECONFIG is not set: export it, or put KUBECONFIG=/path/to/kubeconfig in .env"
+export API KUBECONFIG
+KUBE_CONTEXT=${KUBE_CONTEXT:-$(kubectl config current-context 2>/dev/null)}
+[ -n "$KUBE_CONTEXT" ] || die "No kube context in $KUBECONFIG"
+export KUBE_CONTEXT
+
+# The backend must go to the "local" cluster of the Rancher the UI talks to.
+# Checked before anything is changed, so a wrong KUBECONFIG can't deploy elsewhere.
+server=$(kubectl --context "$KUBE_CONTEXT" config view --minify -o jsonpath='{.clusters[0].cluster.server}' 2>/dev/null)
+[ "${server%/}" = "$API/k8s/clusters/local" ] ||
+  die "Wrong cluster: context '$KUBE_CONTEXT' is ${server:-unknown}
+but the UI uses $API, so it must be $API/k8s/clusters/local"
+
+tm has-session -t "$SESSION" 2>/dev/null && die "./dev is already running in another terminal"
+lsof -nP -iTCP:$PORT -sTCP:LISTEN >/dev/null 2>&1 && die "Port $PORT is in use. Stop the other dev server first."
+curl -sk -o /dev/null --max-time 8 "$API/ping" || die "Cannot reach $API (DNS/VPN?)"
+[ -d extension/node_modules ] || { say "Installing dependencies..."; make setup || exit 1; }
+
+# Every time, so the CRDs and the backend's permissions always match the code.
+say "Deploying the dev environment to $NS..."
+out=$(mk dev-deploy 2>&1) || die "$out"
+
+# ---- stopping -------------------------------------------------------------------
+OUR_PIDS=""
+cleanup() {
+  trap '' INT TERM HUP
+  trap - EXIT
+  say "Stopping frontend and backend..."
+  local panes i
+  panes=$(tm list-panes -s -t "$SESSION" -F '#{pane_dead} #{pane_pid}' 2>/dev/null | awk '$1 == 0 {print $2}')
+  [ -n "$panes" ] && OUR_PIDS=$(descendants $panes)
+  for i in "${BACKEND_PANE:-}" "${FRONTEND_PANE:-}"; do [ -n "$i" ] && tm send-keys -t "$i" C-c 2>/dev/null; done
+  # ps, because bash 3.2 ends a "kill -0" loop at the first process that is gone
+  alive() { [ -n "$OUR_PIDS" ] && ps -o pid=,stat= -p "$(echo $OUR_PIDS | tr ' ' ,)" | awk '$2 !~ /Z/ {print $1}'; }
+  control=$(tm display-message -p -t "${CONTROL_PANE:-}" '#{pane_pid}' 2>/dev/null)
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    [ -z "$(alive | grep -vx "${control:-none}")" ] && break
+    sleep 0.5
+  done
+  tm kill-server 2>/dev/null
+  [ -n "$(alive)" ] && { kill $(alive) 2>/dev/null; sleep 1; }
+  [ -n "$(alive)" ] && kill -9 $(alive) 2>/dev/null
+  stty sane 2>/dev/null
+  say "Restoring the dev pod (okteto down)... Ctrl+C skips this."
+  trap 'echo; die "Skipped. The dev container is still running: make dev-down restores the pod."' INT
+  if mk dev-down; then say "Stopped."; else die "okteto down failed; the dev container may still be running. Retry: make dev-down"; fi
+  exit 0
+}
+
+# ---- start ----------------------------------------------------------------------
+unset TMUX    # allow running from inside another tmux
+trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
+cols=$(tput cols 2>/dev/null || echo 120); rows=$(tput lines 2>/dev/null || echo 40)
+q=$(printf '%q' "$SELF")
+
+BACKEND_PANE=$(tm new-session -d -P -F '#{pane_id}' -s "$SESSION" -x "$cols" -y "$rows" "$q _backend") || die "tmux failed to start"
+tm set-option -g remain-on-exit on          # keep output on screen if one crashes
+tm set-option -g status off
+tm set-option -g prefix None                # no tmux key bindings to learn or hit
+tm set-option -g mouse on                   # scroll and click panes
+tm set-option -g history-limit 20000
+tm set-option -g pane-border-status top
+tm set-option -g pane-border-format ' #{@label}#{?pane_dead, (stopped - press b or f below to restart),} '
+FRONTEND_PANE=$(tm split-window -v -P -F '#{pane_id}' -t "$BACKEND_PANE" "$q _frontend") || die "tmux split failed (window too small?)"
+CONTROL_PANE=$(tm split-window -v -l "$CONTROL_ROWS" -P -F '#{pane_id}' -t "$FRONTEND_PANE" \
+  -e "BACKEND_PANE=$BACKEND_PANE" -e "FRONTEND_PANE=$FRONTEND_PANE" "$q _control") || die "tmux split failed (window too small?)"
+tm set-option -p -t "$BACKEND_PANE" @label 'backend (okteto)'
+tm set-option -p -t "$FRONTEND_PANE" @label 'frontend (yarn dev)'
+tm set-option -p -t "$CONTROL_PANE" @label 'control'
+# Equal halves, and keep the control pane small when the window is resized.
+half="resize-pane -t $CONTROL_PANE -y $CONTROL_ROWS ; resize-pane -t $BACKEND_PANE -y 46%"
+tm set-hook -g client-resized "$half"
+tm set-hook -g client-attached "$half"
+# The keys work in every pane, also while scrolled back. Ctrl+C does nothing, so that it
+# cannot stop just one half by accident.
+for table in root copy-mode copy-mode-vi; do
+  for k in s S; do tm bind-key -T "$table" "$k" detach-client; done      # ./dev takes over and cleans up
+  tm bind-key -T "$table" b run-shell -b "$q _restart $BACKEND_PANE"
+  tm bind-key -T "$table" f run-shell -b "$q _restart $FRONTEND_PANE"
+  tm bind-key -T "$table" C-c display-message 'Press s to stop everything'
+done
+tm select-pane -t "$CONTROL_PANE"
+tm attach-session -t "$SESSION"
+# Detached (s was pressed): the EXIT trap stops everything.

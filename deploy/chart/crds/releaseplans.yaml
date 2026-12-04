@@ -1,0 +1,133 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: releaseplans.workbench.cattle.io
+spec:
+  group: workbench.cattle.io
+  scope: Namespaced
+  names:
+    kind: ReleasePlan
+    listKind: ReleasePlanList
+    plural: releaseplans
+    singular: releaseplan
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      additionalPrinterColumns:
+        - { name: Mode, type: string, jsonPath: .spec.mode }
+        - { name: Feature, type: integer, jsonPath: .spec.featureCompleteDays }
+        - { name: Bug, type: integer, jsonPath: .spec.bugCompleteDays }
+        - { name: Code, type: integer, jsonPath: .spec.codeCompleteDays }
+        - { name: Freeze, type: integer, jsonPath: .spec.codeFreezeDays }
+        - { name: Age, type: date, jsonPath: .metadata.creationTimestamp }
+      schema:
+        openAPIV3Schema:
+          type: object
+          required: [spec]
+          properties:
+            apiVersion: { type: string }
+            kind: { type: string }
+            metadata: { type: object }
+            spec:
+              description: Each step is a number of working days (Mon-Fri) before the release.
+              type: object
+              required: [mode, codeFreezeDays]
+              properties:
+                displayName:
+                  description: Name shown in the UI. Defaults to the resource's name.
+                  type: string
+                  maxLength: 100
+                description: { type: string, maxLength: 1000 }
+                mode:
+                  description: separate = Feature Complete and Bug Complete; combined = a single Code Complete
+                  type: string
+                  enum: [separate, combined]
+                featureCompleteDays: { type: integer, minimum: 0, maximum: 260 }
+                bugCompleteDays: { type: integer, minimum: 0, maximum: 260 }
+                codeCompleteDays: { type: integer, minimum: 0, maximum: 260 }
+                codeFreezeDays: { type: integer, minimum: 0, maximum: 260 }
+                overrides:
+                  description: Schedules of kinds of releases that differ from the one above. The kind comes from the version, e.g. v2.15.1 is a patch.
+                  type: object
+                  properties:
+                    major:
+                      type: object
+                      required: [mode, codeFreezeDays]
+                      properties:
+                        mode:
+                          description: separate = Feature Complete and Bug Complete; combined = a single Code Complete
+                          type: string
+                          enum: [separate, combined]
+                        featureCompleteDays: { type: integer, minimum: 0, maximum: 260 }
+                        bugCompleteDays: { type: integer, minimum: 0, maximum: 260 }
+                        codeCompleteDays: { type: integer, minimum: 0, maximum: 260 }
+                        codeFreezeDays: { type: integer, minimum: 0, maximum: 260 }
+                      x-kubernetes-validations:
+                        - rule: "self.mode != 'separate' || (has(self.featureCompleteDays) && has(self.bugCompleteDays) && !has(self.codeCompleteDays))"
+                          message: mode separate needs featureCompleteDays and bugCompleteDays, and no codeCompleteDays
+                        - rule: "self.mode != 'combined' || (has(self.codeCompleteDays) && !has(self.featureCompleteDays) && !has(self.bugCompleteDays))"
+                          message: mode combined needs codeCompleteDays, and no featureCompleteDays or bugCompleteDays
+                        - rule: "!has(self.featureCompleteDays) || self.featureCompleteDays >= self.codeFreezeDays"
+                          message: Feature Complete must be on or before Code Freeze (at least as many working days before release)
+                        - rule: "!has(self.bugCompleteDays) || self.bugCompleteDays >= self.codeFreezeDays"
+                          message: Bug Complete must be on or before Code Freeze (at least as many working days before release)
+                        - rule: "!has(self.codeCompleteDays) || self.codeCompleteDays >= self.codeFreezeDays"
+                          message: Code Complete must be on or before Code Freeze (at least as many working days before release)
+                    minor:
+                      type: object
+                      required: [mode, codeFreezeDays]
+                      properties:
+                        mode:
+                          description: separate = Feature Complete and Bug Complete; combined = a single Code Complete
+                          type: string
+                          enum: [separate, combined]
+                        featureCompleteDays: { type: integer, minimum: 0, maximum: 260 }
+                        bugCompleteDays: { type: integer, minimum: 0, maximum: 260 }
+                        codeCompleteDays: { type: integer, minimum: 0, maximum: 260 }
+                        codeFreezeDays: { type: integer, minimum: 0, maximum: 260 }
+                      x-kubernetes-validations:
+                        - rule: "self.mode != 'separate' || (has(self.featureCompleteDays) && has(self.bugCompleteDays) && !has(self.codeCompleteDays))"
+                          message: mode separate needs featureCompleteDays and bugCompleteDays, and no codeCompleteDays
+                        - rule: "self.mode != 'combined' || (has(self.codeCompleteDays) && !has(self.featureCompleteDays) && !has(self.bugCompleteDays))"
+                          message: mode combined needs codeCompleteDays, and no featureCompleteDays or bugCompleteDays
+                        - rule: "!has(self.featureCompleteDays) || self.featureCompleteDays >= self.codeFreezeDays"
+                          message: Feature Complete must be on or before Code Freeze (at least as many working days before release)
+                        - rule: "!has(self.bugCompleteDays) || self.bugCompleteDays >= self.codeFreezeDays"
+                          message: Bug Complete must be on or before Code Freeze (at least as many working days before release)
+                        - rule: "!has(self.codeCompleteDays) || self.codeCompleteDays >= self.codeFreezeDays"
+                          message: Code Complete must be on or before Code Freeze (at least as many working days before release)
+                    patch:
+                      type: object
+                      required: [mode, codeFreezeDays]
+                      properties:
+                        mode:
+                          description: separate = Feature Complete and Bug Complete; combined = a single Code Complete
+                          type: string
+                          enum: [separate, combined]
+                        featureCompleteDays: { type: integer, minimum: 0, maximum: 260 }
+                        bugCompleteDays: { type: integer, minimum: 0, maximum: 260 }
+                        codeCompleteDays: { type: integer, minimum: 0, maximum: 260 }
+                        codeFreezeDays: { type: integer, minimum: 0, maximum: 260 }
+                      x-kubernetes-validations:
+                        - rule: "self.mode != 'separate' || (has(self.featureCompleteDays) && has(self.bugCompleteDays) && !has(self.codeCompleteDays))"
+                          message: mode separate needs featureCompleteDays and bugCompleteDays, and no codeCompleteDays
+                        - rule: "self.mode != 'combined' || (has(self.codeCompleteDays) && !has(self.featureCompleteDays) && !has(self.bugCompleteDays))"
+                          message: mode combined needs codeCompleteDays, and no featureCompleteDays or bugCompleteDays
+                        - rule: "!has(self.featureCompleteDays) || self.featureCompleteDays >= self.codeFreezeDays"
+                          message: Feature Complete must be on or before Code Freeze (at least as many working days before release)
+                        - rule: "!has(self.bugCompleteDays) || self.bugCompleteDays >= self.codeFreezeDays"
+                          message: Bug Complete must be on or before Code Freeze (at least as many working days before release)
+                        - rule: "!has(self.codeCompleteDays) || self.codeCompleteDays >= self.codeFreezeDays"
+                          message: Code Complete must be on or before Code Freeze (at least as many working days before release)
+              x-kubernetes-validations:
+                - rule: "self.mode != 'separate' || (has(self.featureCompleteDays) && has(self.bugCompleteDays) && !has(self.codeCompleteDays))"
+                  message: mode separate needs featureCompleteDays and bugCompleteDays, and no codeCompleteDays
+                - rule: "self.mode != 'combined' || (has(self.codeCompleteDays) && !has(self.featureCompleteDays) && !has(self.bugCompleteDays))"
+                  message: mode combined needs codeCompleteDays, and no featureCompleteDays or bugCompleteDays
+                - rule: "!has(self.featureCompleteDays) || self.featureCompleteDays >= self.codeFreezeDays"
+                  message: Feature Complete must be on or before Code Freeze (at least as many working days before release)
+                - rule: "!has(self.bugCompleteDays) || self.bugCompleteDays >= self.codeFreezeDays"
+                  message: Bug Complete must be on or before Code Freeze (at least as many working days before release)
+                - rule: "!has(self.codeCompleteDays) || self.codeCompleteDays >= self.codeFreezeDays"
+                  message: Code Complete must be on or before Code Freeze (at least as many working days before release)

@@ -1,0 +1,36 @@
+# Backend inner loop on the cluster (open-source Okteto CLI, no Okteto
+# platform needed).
+#
+#   ./dev             # everything below plus the UI, in a split terminal
+#   make dev-deploy   # once: Service, RBAC and an idle Deployment in workbench-dev
+#   make dev-up       # swap in this dev container, sync ./backend, run dev.sh
+#
+# dev.sh rebuilds and restarts the server whenever you save a .go file, so
+# requests coming through Rancher hit your latest code within a few seconds.
+# Ctrl-C leaves the dev container running; `make dev-down` restores the pod.
+dev:
+  workbench:
+    image: golang:1.26
+    command: ["sh", "/src/dev.sh"]
+    workdir: /src
+    sync:
+      - backend:/src
+    environment:
+      ADDR: ":8080"
+      DB_PATH: /okteto-data/workbench.db   # on the Okteto volume: survives down/up
+      LOG_LEVEL: info      # debug also logs every request, to GitHub and from the UI
+      LOG_FORMAT: text
+    volumes:
+      - /go/pkg/
+      - /root/.cache/go-build/
+      - /okteto-data/
+    securityContext:
+      runAsUser: 0
+      runAsGroup: 0
+      fsGroup: 0
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        memory: 2Gi

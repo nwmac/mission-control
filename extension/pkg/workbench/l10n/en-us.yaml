@@ -1,0 +1,736 @@
+workbench:
+  productLabel: Mission Control
+  projectProductLabel: Software project
+  nav:
+    dashboard: Dashboard
+    releases: Releases
+    workflow: Workflow
+    board: Board
+    overview: Statuses
+    standup: Standup
+    workload: Workload
+    health: Board health
+    flow: Cumulative flow
+    cycle: Cycle time
+    issues: Issues
+    trends: Trends
+    people: People
+    delivery: Delivery
+    compare: Compare releases
+  settings:
+    title: Mission Control settings
+  project:
+    back: Software projects
+    edit: Edit project
+    sync: Sync from GitHub
+    board: Project board
+    notFound: This project no longer exists.
+    issuesFrom: "Issues:"
+    withLabels: "with {count, plural, =1 {label} other {one of the labels}} {labels}"
+  dash:
+    nextRelease: Next release
+    viewReleases: View release schedule
+    progressTitle: Release progress
+    noOpenMilestones: No open milestones on GitHub
+    labelsTitle: Open work by label
+    noLabels: No labelled open work
+    workflowTitle: Issues by status
+    viewWorkflow: View workflow
+    issues: Open issues
+    prs: Open pull requests
+    milestones: Open milestones
+    board: Board items
+    recentPrs: Recently active pull requests
+    recentIssues: Recently active issues
+    none: Nothing open
+    by: "#{number} by {author}"
+  releases:
+    title: Releases
+    daysToGo: "{count, plural, =1 {working day to go} other {working days to go}}"
+    releaseDay: Release day
+    overdue: "{count, plural, =1 {working day overdue} other {working days overdue}}"
+    done: "{percent}% done"
+    open: "{count, plural, =0 {Nothing left open} =1 {1 item open} other {# items open}}"
+    noIssues: No issues yet
+    overdueRelease: Overdue release
+    previousSameDay: Previous release on this day
+    nextSameDay: Next release on this day
+    position: "{n} of {count}"
+    closedOf: "{closed} of {total} closed"
+    timeline: Schedule
+    today: Today
+    until: "Until {step}"
+    unscheduled: Not scheduled
+    unscheduledHelp: Give a milestone a release date to put it on the schedule. Dates are saved in Mission Control only and override the due date on GitHub.
+    shipped: Recently closed
+    shippedOn: "Closed {date}"
+    setDate: Set date
+    changeDate: "Change the release date of {name}"
+    dateTitle: "Release date for {name}"
+    date: Release date
+    dateHelp: Saved in Mission Control only. Nothing changes on GitHub.
+    clear: Use GitHub due date
+    fromWorkbench: Date set in Mission Control
+    fromGitHub: Due date on GitHub
+    noPlanTitle: No key dates
+    noPlan: Add the dates this release must be code complete, frozen and so on, if it has them.
+    choosePlan: Add key dates
+    legacyPlan: "This project used the release plan {name} for all its milestones. Plans are no longer tied to projects: each milestone has its own key dates, which a plan can fill in."
+    legacyPlanGone: "This project used the release plan {name}, which no longer exists. Each milestone now has its own key dates."
+    copyPlan: "{count, plural, =1 {Copy its dates to 1 milestone} other {Copy its dates to # milestones}}"
+    dropPlan: Stop using it
+    datesTitle: "Dates of {name}"
+    datesHelp: Saved in Mission Control only. Nothing changes on GitHub. Untick the dates this release does not have.
+    githubDate: "{date}, the due date on GitHub"
+    noGitHubDate: No due date on GitHub
+    useGitHub: Use GitHub's due date
+    fill: Fill in from a release plan
+    fillNone: Choose a plan
+    fillHelp: Works out the key dates from the release date. They can be changed afterwards.
+    daysBefore: "{count, plural, =0 {On the release date} =1 {1 working day before the release} other {# working days before the release}}"
+    afterRelease: After the release date
+    clearAll: Remove all dates set here
+    needRelease: A release date is needed to work out the others
+    emptyTitle: Nothing scheduled yet
+    emptyBody: Set a release date on one of the milestones below to see its schedule.
+    noMilestones: This project has no open milestones on GitHub.
+    openOnGitHub: "Open {name} on GitHub"
+    passed: Passed
+    missed: Overdue
+    inDays: "{count, plural, =0 {Today} =1 {In 1 working day} other {In # working days}}"
+  projects:
+    title: Software projects
+    count: "{count, plural, =0 {No projects yet} =1 {1 project} other {# projects}}"
+    add: Add project
+    legacy: "{count, plural, =1 {1 project or release plan is} other {# projects and release plans are}} still in the old database. Run `make import` to turn them into resources."
+    tabProjects: Projects
+    tabSchedule: Schedule
+    tabWorkflow: Workflow
+    emptyTitle: No software projects yet
+    emptyBody: Add a project from its GitHub repository to see it here.
+  workflow:
+    title: Development workflow
+    intro: The statuses issues go through, in order. Each project maps the statuses of its GitHub board to these, so that all projects can be shown in the same way.
+    edit: Edit statuses
+    limit: Limit
+    noLimit: None
+    atMost: "at most {count}"
+    isDefault: This is the default workflow.
+    editTitle: Development workflow
+    editHelp: Renaming or moving a status keeps what projects have mapped to it. A limit is how many issues of a project should have the status at once.
+    name: Name
+    kind: Meaning
+    kinds:
+      waiting: Not started
+      active: In progress
+      done: Finished
+    up: "Move {name} up"
+    down: "Move {name} down"
+    remove: "Remove {name}"
+    add: Add status
+    defaults: Use the defaults
+    removed: "{name} is used by {projects}. Their issues in it will have no status until their boards are mapped again."
+    problems:
+      emptyName: Every status needs a name
+      sameName: Two statuses have the same name
+      noDone: At least one status must mean finished
+      onlyDone: At least one status must not mean finished
+  mapping:
+    title: Map board statuses
+    help: "Choose what each status of the project board of {name} is in the development workflow."
+    field: Board field that holds the status
+    board: Project board
+    workflow: Development workflow
+    status: Status
+    statusOf: "Status for {name}"
+    suggested: Status (suggested)
+    suggestions: Some statuses are suggested from their names. Check them, then save.
+    open: "{count} open"
+    leftOut: Not part of the workflow
+    undecided: Not mapped yet
+    limits: Limits
+    limitsHelp: How many of this project's issues should have a status at once, if it differs from the workflow's limit. 0 is no limit.
+    limitDefault: As the workflow
+    noStatus: No status on the board
+    notOnBoard: Open issues that are not on the board
+    closed: Closed issues are always finished, whatever the board says. Those closed as not planned are left out.
+  flow:
+    project: Project
+    total: All projects
+    byStatus: Issues by status
+    lastDays: "(last {count} days)"
+    outside: No status
+    outsideHelp: Open issues that are not on the board, have no status there, or one that is not mapped
+    outsideTitle: Not in the workflow
+    reasons:
+      unmapped: Board status not mapped
+      noStatus: No status on the board
+      notOnBoard: Not on the board
+      leftOut: Left out on purpose
+    state:
+      ok: OK
+      noBoard: No GitHub project board is set
+      notCached: The board has not been read from GitHub yet
+      noField: The board has no such status field
+      unmapped: The board's statuses are not mapped yet
+    emptyTitle:
+      ok: Map this project's statuses
+      noBoard: No GitHub project board
+      notCached: The board has not been read yet
+      noField: No status field
+    emptyBody:
+      ok: None of this project's issues has a status of the development workflow yet. Choose what each status of its board stands for.
+      noBoard: Set this project's GitHub project board to see its issues by status.
+      notCached: It is read from GitHub with the next sync. If it stays away, check the project's token and board address.
+      noField: "The board has no single-select field called {field}."
+    setBoard: Set the project board
+    map: Map statuses
+    unmappedOptions: "{count, plural, =1 {This board status is} other {These board statuses are}} not mapped to the workflow: {names}"
+    search: Search
+    milestone: Milestone
+    anyMilestone: Any milestone
+    assignee: Assignee
+    anyone: Anyone
+    nobody: Not assigned
+    attention: Needs attention
+    attentionHelp: "In progress with the same status for {count} days or more, or the board and the issue contradict each other"
+    stuck: "Same status for {count} days or more"
+    days: "{count, plural, =0 {Since today} =1 {For 1 day} other {For # days}}"
+    ago: "{count, plural, =0 {Today} =1 {1 day ago} other {# days ago}}"
+    mismatch:
+      closed: "Closed, but {status} on the board"
+      open: "{status} on the board, but open"
+    mismatches: "{count, plural, =1 {1 issue contradicts the board} other {# issues contradict the board}}"
+    more: "{count, plural, other {# more}}"
+    views:
+      board: Board
+      list: List
+    totalIssues: "{count, plural, =1 {issue} other {issues}}"
+    totalOpen: "{open} open, {done} closed"
+    totalOf: "{all} without filters"
+    noIssues: No issues
+    daysShort: "{count, plural, =0 {Today} =1 {1 day} other {# days}}"
+    columns:
+      issue: Issue
+      milestone: Milestone
+      assignee: Assignees
+      labels: Labels
+      inStatus: In this status
+      finished: Finished
+    overLimit: "{count} issues, but the limit is {limit}"
+  views:
+    since:
+      day: Since the last working day
+      "3": 3 days
+      "7": 7 days
+    sinceDay: "Since {day}"
+    finished: Finished
+    movedTo: "Moved to {status}"
+    new: New
+    from: "from {status}"
+    nothing: Nothing has changed.
+    missing: "Not included:"
+    setUp: Set up its workflow
+    person: Person
+    findPerson: Find a person
+    stuckShort: Stuck
+    workloadHelp: An issue with several assignees counts for each of them. The bars compare people; what is not assigned is not on their scale.
+  health:
+    copy: Copy as Markdown
+    copied: Copied
+    copyFailed: The browser did not allow copying
+    good: Nothing to clean up.
+    overLimit: Over the limit
+    over: "has {count}, the limit is {limit}"
+    closedMismatch: Closed, but in progress on the board
+    closedMismatchHelp: These were closed while the board says they are still being worked on. Move them on the board.
+    openMismatch: Done on the board, but open
+    openMismatchHelp: Close them, or move them back.
+    stuck: "Same status for {count} days or more"
+    stuckHelp: In progress, but not moving. Help them along, or move them back.
+    noAssignee: In progress, but not assigned
+    noAssigneeHelp: Somebody seems to be working on these, but it does not say who.
+    noMilestone: In progress, but in no milestone
+    noMilestoneHelp: These do not count for any release.
+    untriaged: "In {status} for {count} days or more"
+    untriagedHelp: Decide what to do with these.
+    unmapped: Board status not mapped
+    unmappedHelp: Their board status is not mapped to the workflow. Map it on the project's board page.
+    noStatus: No status on the board
+    noStatusHelp: They are on the board, but nobody has given them a status.
+    notOnBoard: Not on the board
+    notOnBoardHelp: Open issues that are missing from the board, or archived there.
+  readiness:
+    title: "Readiness of {name}"
+    all: Readiness of all scheduled releases
+    board: View its issues
+    setUp: "Set up this project's workflow to see how ready its releases are:"
+    empty: No issues are in this milestone.
+    finished: Finished
+    of: "{done} of {total} issues"
+    remaining: Remaining
+    notStarted: "{count, plural, =0 {all of them started} =1 {1 not started} other {# not started}}"
+    likely: Likely done
+    safe: "85% sure by {date}"
+    safeShort: 85% sure
+    chance: "Done by {step}"
+    chanceShort: Chance
+    target: Due
+    due: "{date}"
+    warnings: Warnings
+    noWarnings: No warnings
+    prs: "{count, plural, =1 {1 open pull request in this milestone is not counted.} other {# open pull requests in this milestone are not counted.}}"
+    basis:
+      release: "The forecast repeats the pace of this release's issues ({count} completed in the last {days} working days), and assumes that nothing is added."
+      project: "Too few of this release's issues have been completed to know its pace. The forecast uses the whole project's ({count} in the last {days} working days), as if everyone worked on this release, so it is optimistic. It assumes that nothing is added."
+      none: Too little has been completed lately for a forecast.
+    warn:
+      overdue: "{count, plural, =1 {1 issue is} other {# issues are}} unfinished, and the release is {days, plural, =1 {1 working day} other {# working days}} overdue"
+      stepPassed: "{count, plural, =1 {1 issue has} other {# issues have}} not been started, and {step} has passed"
+      stepSoon: "{count, plural, =1 {1 issue has} other {# issues have}} not been started, and {step} is {days, plural, =0 {today} =1 {in 1 working day} other {in # working days}}"
+      chance: "At the current pace, the chance to be done by {step} is {count}%"
+      outside: "{count, plural, =1 {1 issue has} other {# issues have}} no status"
+      stuck: "{count, plural, =1 {1 issue has} other {# issues have}} had the same status for {days} days or more"
+      stillOpen: "{count, plural, =1 {1 issue is} other {# issues are}} done on the board, but still open"
+  flowPage:
+    days: "{count} days"
+    chart: Issues by status over time
+    short: "Statuses have been recorded since {date}. Earlier ones are not known, so the chart starts there."
+    early: The chart needs a second day of recorded statuses.
+    piles: Where work piles up
+    bottleneck: "{status} grew most in this period: {count, plural, =1 {1 more issue} other {# more issues}} than at the start"
+    now: Now
+    change: Change
+    median: Median days in it
+    p85: 85% are below
+  cycle:
+    lead: Lead time
+    cycle: Cycle time
+    leadHelp: From when an issue was opened until it was closed
+    cycleHelp: From when work on an issue began until it was closed
+    recorded: "Statuses have been recorded since {date}. Only issues whose work began after that are included, so short ones come first."
+    finished: Issues completed
+    median: Median
+    p85: 85% took less
+    perWeek: Completed per week
+    unit: days
+    issue: Issue
+    spent: Average days with each status
+    forecasts: Forecasts
+    forecastHelp: From replaying the recent pace at random many times. Each release is forecast as if it were the only one.
+  about:
+    title: About
+    version: Backend version
+    build: Backend build
+    started: Backend started
+    namespace: Namespace
+  schedulePage:
+    focusLabel: Releases to show
+    focus:
+      all: All releases
+      next: Next
+      major: Next major
+      minor: Next minor
+      patch: Next patch
+    focusHelp:
+      all: Every release with a date
+      next: The next release of each project
+      major: The next major release of each project
+      minor: The next minor release of each project
+      patch: The next patch on each release line of each project
+    kinds:
+      major: Major
+      minor: Minor
+      patch: Patch
+    range:
+      fit: Fit
+      3m: 3 months
+      6m: 6 months
+      1y: 1 year
+    order:
+      project: By project
+      date: By date
+    upcoming: Coming up
+    more: "{count, plural, =1 {and 1 more key date} other {and # more key dates}} on the calendar below"
+    calendar: Calendar
+    busy: Key dates per week
+    busyHelp: Weeks with more than one release are highlighted
+    week: "Week of {date}"
+    nextStep: "{count, plural, =0 {{step} today} =1 {{step} in 1 working day} other {{step} in # working days}}"
+    overdue: "{count, plural, =0 {Overdue} =1 {1 working day overdue} other {# working days overdue}}"
+    earlier: Earlier
+    later: Later
+    noneInFocus: No such release is scheduled
+    emptyBody: Give one of the milestones below a date to see it here.
+    emptyNoMilestones: None of your projects has an open milestone of this kind on GitHub.
+    gaps: Not scheduled
+    gapsHelp: These milestones have no release date, so they are missing from the calendar. Click one to set its date.
+    moreGaps: "{count, plural, other {+# more}}"
+  steps:
+    featureComplete: Feature Complete
+    bugComplete: Bug Complete
+    codeComplete: Code Complete
+    codeFreeze: Code Freeze
+    release: Release
+  stepsShort:
+    featureComplete: Feature
+    bugComplete: Bugs
+    codeComplete: Code
+    codeFreeze: Freeze
+    release: Release
+  schedule:
+    today: "{step} is today"
+    inDays: "{step} in {count, plural, =1 {1 working day} other {# working days}}"
+  sync:
+    noToken: No GitHub token
+    first: "First sync, {percent}%"
+    running: Syncing...
+    never: Not synced yet
+    incomplete: Sync incomplete
+    ok: "Synced {when}"
+  list:
+    views:
+      cards: Cards
+      list: List
+    project: Project
+    progress: Progress
+    actions: Actions
+    inDays: "{count, plural, =1 {In 1 working day} other {In # working days}}"
+    days: "{count, plural, =1 {1 day} other {# days}}"
+    nothingToDo: Nothing to do
+    allDone: Nothing left open
+  card:
+    openRepo: Open repository on GitHub
+    archived: Archived
+    planTooltip: Release plan
+    nextRelease: Next release
+    latestRelease: Latest release
+    noMilestone: No upcoming release date set
+    noPlan: No key dates set
+    milestoneProgress: "{closed} of {total} issues closed"
+    openIssues: Issues
+    openPrs: PRs
+    milestones: Milestones
+    boardItems: Board
+    board: Open project board
+    edit: "Edit {name}"
+    sync: "Sync {name} from GitHub"
+    delete: "Delete {name}"
+  dialog:
+    issuesTitle: Issues
+    issuesHelp: "Pull requests and releases come from {repo}. The issues, milestones and labels can come from another repository, and be only some of them."
+    issueRepo: Issue repository
+    issueRepoInvalid: Enter a GitHub repository, e.g. https://github.com/harvester/harvester
+    issueLabels: Only issues with one of these labels
+    issueLabelsHelp: All issues if empty. Changing these reads the issues again.
+    addTitle: Add software project
+    editTitle: Edit software project
+    addHelp: Paste a GitHub repository URL. All its issues, PRs, labels, milestones and releases are read once, and then kept up to date.
+    githubUrl: GitHub repository
+    githubUrlPlaceholder: https://github.com/owner/repo
+    name: Name
+    boardUrl: Project board URL
+    boardUrlPlaceholder: https://github.com/orgs/owner/projects/1
+    boardUrlHelp: Optional. GitHub Projects boards are cached; the token needs the read:project scope for that. Other links are kept as links.
+    releasePlan: Release plan
+    token: GitHub token
+    tokenHelp: Used to read this project's repository and board.
+    manageTokens: Manage tokens
+    noTokens: A project needs a GitHub token, and none has been added yet. Add one in the settings first.
+    reread: Read everything from GitHub again
+    rereadBusy: Saved, but a sync is running, so everything could not be read again. Try that again when it has finished.
+    noPlan: None
+    missingPlan: "{name} (does not exist)"
+    cancel: Cancel
+    add: Add project
+    save: Save
+    fetching: Fetching from GitHub
+    saving: Saving
+  delete:
+    title: Delete project?
+    body: "{name} and its cached issues will be removed from Mission Control. Nothing changes on GitHub."
+    confirm: Delete
+    deleting: Deleting
+  cache:
+    noToken: This project has no GitHub token
+    tokenGone: "The GitHub token {name} does not exist"
+    noTokenBody: Choose one, and everything will be read from GitHub.
+    noTokenStale: What you see is no longer updated. Choose a token to continue.
+    chooseToken: Choose a token
+    loading: Reading everything from GitHub
+    loadingBody: All issues and pull requests are read once, which can take a few minutes. After that only changes are. Reports are available when this is done.
+    paused: Reading from GitHub has paused
+    failed: GitHub could not be read
+  tokens:
+    title: GitHub tokens
+    intro: Each project is read from GitHub with one of these. They are stored encrypted, and nobody can see them again once they are added.
+    add: Add token
+    addTitle: Add GitHub token
+    replace: Replace token
+    replaceTitle: "Replace the token {name}"
+    help: The token is checked with GitHub and stored encrypted. It cannot be shown again, only replaced or deleted.
+    name: Name
+    token: Token
+    scopes: "A classic token needs the scopes repo (public_repo is enough for public repositories) and read:project. A fine-grained one needs read access to Contents, Issues, Metadata, Pull requests and, for boards, the organisation's Projects."
+    checking: Checking with GitHub
+    access: Access
+    updated: Last changed
+    fineGrained: Not listed by GitHub
+    noBoards: no project boards
+    of: "Token of {login}"
+    unreadable: Cannot be decrypted. Enter it again.
+    deleteTitle: Delete token?
+    deleteBody: "{name} will be deleted from Mission Control. It is not revoked on GitHub. Tokens that projects use cannot be deleted."
+    emptyTitle: No GitHub tokens yet
+    emptyBody: Projects need a token to be read from GitHub.
+  plans:
+    kinds:
+      default: Default
+      major: Major
+      minor: Minor
+      patch: Patch
+    defaultHelp: Used for every release whose kind has no schedule of its own, and for milestones without a version.
+    ownSchedule: "Give {kind} releases their own schedule"
+    title: Release plans
+    intro: Templates for a milestone's key dates. Each step is a number of working days (Mon-Fri) before the release date, and major, minor and patch releases can have different ones. Choose one when you set a milestone's dates.
+    add: Add release plan
+    addTitle: Add release plan
+    editTitle: Edit release plan
+    create: Create plan
+    name: Name
+    description: Description
+    mode: Completion steps
+    modeSeparate: Separate Feature Complete and Bug Complete
+    modeCombined: A single Code Complete
+    daysHelp: Working days before release
+    daysBefore: "{count, plural, =1 {1 working day before} other {# working days before}}"
+    preview: "Example for a release on {date}"
+    exampleDate: Example release date
+    changeExample: "Change the example release date, {date}"
+    exampleHint: Try another release date. It is only used for this example.
+    schedule: Schedule (working days before release)
+    projects: Projects
+    day0: Day 0
+    edit: "Edit {name}"
+    delete: "Delete {name}"
+    deleteTitle: Delete release plan?
+    deleteBody: "{name} will be deleted. Dates it filled in stay as they are."
+    emptyTitle: No release plans yet
+    emptyBody: Create a plan to fill in the key dates of milestones quickly.
+    footnote: Dates are worked out from a milestone's release date. Public holidays are not taken into account.
+  reports:
+    controls: Report settings
+    settings: Report labels
+    settingsHelp: "Which labels the reports of {name} look at. Saved with the project, for everyone. A list left empty uses the default."
+    defaults: Use defaults
+    rules:
+      bugLabels: Bugs
+      featureLabels: Enhancements
+      debtLabels: Tech debt
+      trackedLabels: Labels to compare releases by
+      areaPrefixes: Areas are labels starting with
+    anyLabel: Any label
+    label: Label
+    csv: Download CSV
+    more: "{count, plural, =1 {1 more} other {# more}}"
+    noRows: Nothing matches
+    bots: Include bot PRs
+    unmerged: Include not-planned issues and unmerged PRs
+    by:
+      milestone: By milestone
+      window: By close date
+  trends:
+    title:
+      flow: Opened and closed
+      backlog: Open over time
+    views:
+      flow: Flow
+      backlog: Backlog
+    types:
+      issues: Issues
+      prs: PRs
+    buckets:
+      day: Day
+      week: Week
+      month: Month
+    ranges:
+      1: Last month
+      3: 3 months
+      6: 6 months
+      12: 1 year
+      24: 2 years
+      36: 3 years
+      60: 5 years
+      all: All time
+    opened: Opened
+    closed: Closed
+    net: Net change
+    openItems: Open
+    openNow: Open now
+    openStart: Open at the start
+    change: Change
+    peak: Peak
+    low: Low
+    average: Average
+    weekends: Weekends
+    stats: Peak, average and low
+    releases: Minor releases
+  people:
+    title: Issues by who opened them
+    table: People
+    chart: Chart
+    person: Person
+    people: People
+    opened: Opened
+    closedBySelf: Closed by them
+    closedByOthers: Closed by others
+    open: Still open
+    openRate: Still open %
+    selfRate: Closed by them %
+    underHalf: Closed under half
+    bots: Include bots
+    search: Find a person
+    include: "Show {name} in the chart"
+    footer: "{opened} opened, {percent} closed by them. Click for their open issues."
+    help: Counts issues opened in the chosen period. In the table, red means they closed fewer than half of the issues they opened.
+    periods:
+      1: 1 month
+      3: 3 months
+      6: 6 months
+      12: 1 year
+      18: 18 months
+      24: 2 years
+      all: All time
+    presets:
+      top15: Top 15
+      all: Everyone
+      underHalf: Closed under half
+      hasOpen: Has open issues
+      none: None
+  delivery:
+    heading: "Release {name}"
+    measures:
+      total: Total
+      week: Per week
+    ranges:
+      6: Last 6 releases
+      12: Last 12 releases
+      20: Last 20 releases
+      all: All releases
+    patches: Include patch milestones
+    explainMilestone: Work counts toward the release in its milestone. Only .0 milestones, so patch work is not counted.
+    explainPatches: Work counts toward the release in its milestone. Patch milestones count toward their minor line, so older releases keep growing as backports land.
+    explainWindow: "Work counts toward the next release after it was closed or merged. Only PRs into {branch} are counted, so backports are left out."
+    noMilestone: "{count, plural, =1 {1 closed item has} other {# closed items have}} no milestone and {count, plural, =1 {is} other {are}} left out; choose By close date to include them."
+    none: No minor releases (x.y.0) or milestones with closed work were found for this project.
+    click: Click a release to see its details
+    inProgress: in progress
+    since: "Since {date}, {count} days so far"
+    released: "Released {date}"
+    cycleOf: "{count}-day cycle"
+    before: "vs {value} in the previous release"
+    noBefore: no earlier release to compare with
+    perWeek: per week
+    days: days
+    delivered: Work closed per release
+    mix: Closed issues by kind
+    mergeTitle: Days from opening to merging a PR
+    netTitle: Backlog change per release cycle
+    netHelp: Issues opened minus issues closed between one release and the next. Always goes by date, since unfinished issues have no release.
+    grew: Backlog grew
+    shrank: Backlog shrank
+    median: Median
+    middle: Middle half of PRs
+    p75: 75% merged within
+    p25: 25% merged within
+    contributorsHelp: People with a merged PR in the release
+    areas: "Top areas in {name}"
+    authors: "Top PR authors in {name}"
+    nothing: Nothing counted for this release
+    linkIssues: "Closed issues of {name} on GitHub"
+    linkPrs: "Merged PRs of {name} on GitHub"
+    all: All releases
+    openedClosed: "{opened} opened, {closed} closed"
+    release: Release
+    releasedOn: Released
+    cycle: Cycle length
+    issues: Issues closed
+    prs: PRs merged
+    bugs: Bugs fixed
+    issuesPerWeek: Issues / week
+    prsPerWeek: PRs / week
+    kinds:
+      bug: Bug
+      feature: Enhancement
+      debt: Tech debt
+      other: Other
+    contributors: Contributors
+    merge: Median time to merge
+    opened: Issues opened
+    backlog: Backlog change
+  compare:
+    with: compared with
+    versus: "{b}, versus {a}."
+    choose: Choose what to chart
+    notEnough: At least two minor releases (x.y.0) are needed to compare.
+    issues: Issues closed
+    prs: PRs merged
+    prsClosed: PRs closed
+    labelled: "{name} issues"
+    shipped: "{name}, released {date} after {count} days"
+    progress: "{name}, in progress on day {day}"
+    explainMilestone: "Counts items in the v{b}.0 and v{a}.0 milestones. Day of cycle is counted from the previous release."
+    explainWindow: "Counts items closed or merged during each cycle, whatever their milestone. Only PRs into {branch} are counted."
+    samePoint: "{b} has not shipped yet, so it is compared with {a} at the same point in its cycle (day {day})."
+    botsHidden: "Bot PRs are hidden ({nb} in {b}, {na} in {a})."
+    byDay: "vs {value} in {name} by day {day}"
+    vs: "vs {value} in {name}"
+    finished: "{name} finished with {value}"
+    weekly: "{b} vs {a} per week"
+    burn: "{name}: how each release built up"
+    weeks: "{name} per week"
+    weeksHelp: Click a bar to list those items
+    onDay: "On day {day}, {b} has {nb} vs {na} for {a} at the same point ({diff})."
+    projected: "At this pace {b} would finish around {value}."
+    byRelease: "By release day: {b} had {nb} in {db} days, {a} had {na} in {da} days."
+    late: "{count, plural, =1 {1 item} other {# items}} closed more than 4 weeks after release are off the chart but in the totals."
+    today: "Today ({name})"
+    releasedMark: "{name}.0 released"
+    dayOfCycle: day of the release cycle
+    day: "Day {day}"
+    weekShort: "W{week}"
+    weekDays: "Week {week}, days {from}-{to}"
+    labels: Issue labels
+    addLabel: Add a label
+    removeLabel: "Remove {name}"
+    areas: Areas that changed most
+    noAreas: No area labels on these items
+    overlap: "How {name} issues split by kind"
+    withLabel: With label
+    withoutLabel: Without
+    share: Share
+    allIssues: All issues
+    otherKind: Other
+    items: Closed items
+    both: Both
+    search: "Search titles or #number"
+    clearWeek: "Week {week} only (clear)"
+    types:
+      all: All
+      issue: Issues
+      pr: PRs
+    type:
+      issue: Issue
+      pr: PR
+    columns:
+      release: Release
+      number: "#"
+      title: Title
+      type: Type
+      labels: Labels
+      closed: Closed
+      cycleDay: Day
+  errors:
+    resources: "The backend {error}. Its CRDs or permissions may be missing: run `make dev-deploy`, or restart ./dev."
+    forbidden: You do not have access to the Mission Control backend. Ask an admin to bind you to the workbench-user role.
+    unreachable: "The Mission Control backend is not reachable in namespace {ns}. Is it deployed and running?"

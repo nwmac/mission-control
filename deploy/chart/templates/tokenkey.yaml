@@ -1,0 +1,13 @@
+{{- /* Generated once and kept: without it the GitHub tokens in the database are unreadable. */ -}}
+{{- $name := printf "%s-token-key" (include "workbench.fullname" .) -}}
+{{- $old := lookup "v1" "Secret" .Release.Namespace $name -}}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $name }}
+  labels: {{- include "workbench.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/resource-policy: keep
+type: Opaque
+data:
+  key: {{ if and $old $old.data }}{{ $old.data.key }}{{ else }}{{ randAlphaNum 48 | b64enc }}{{ end }}

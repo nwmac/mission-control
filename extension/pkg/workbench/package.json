@@ -1,0 +1,28 @@
+{
+  "name": "workbench",
+  "description": "Mission Control: software projects, releases and their issues, in Rancher",
+  "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48IS0tICJyb2NrZXQiIGZyb20gTWF0ZXJpYWwgRGVzaWduIEljb25zIDcuNC40NyAocGljdG9ncmFtbWVycy5jb20pLCBBcGFjaGUtMi4wLCBvbiBhIGNvbG91cmVkIHRpbGUgLS0+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJza3kiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyNDUzZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3YjJmZjciLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCNza3kpIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOCA2KSBzY2FsZSgyKSI+PHBhdGggZmlsbD0iI2ZmYjMwMCIgZD0iTTEwLjUgMjFoM2wtMS41IDN6Ii8+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMCIgcj0iMi4yIiBmaWxsPSIjZmZiMzAwIi8+PHBhdGggZmlsbD0iI2ZmNzA0MyIgZD0iTTIwIDIyTDE2LjE0IDIwLjQ1QzE2Ljg0IDE4LjkyIDE3LjM0IDE3LjM0IDE3LjY1IDE1LjczTDIwIDIyTTcuODYgMjAuNDVMNCAyMkw2LjM1IDE1LjczQzYuNjYgMTcuMzQgNy4xNiAxOC45MiA3Ljg2IDIwLjQ1Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTEyIDJDMTIgMiAxNyA0IDE3IDEyQzE3IDE1LjEgMTYuMjUgMTcuNzUgMTUuMzMgMTkuODNDMTUgMjAuNTUgMTQuMjkgMjEgMTMuNSAyMUgxMC41QzkuNzEgMjEgOSAyMC41NSA4LjY3IDE5LjgzQzcuNzYgMTcuNzUgNyAxNS4xIDcgMTJDNyA0IDEyIDIgMTIgMk0xMiAxMkMxMy4xIDEyIDE0IDExLjEgMTQgMTBDMTQgOC45IDEzLjEgOCAxMiA4QzEwLjkgOCAxMCA4LjkgMTAgMTBDMTAgMTEuMSAxMC45IDEyIDEyIDEyWiIvPjwvZz48L3N2Zz4=",
+  "version": "0.1.0",
+  "private": false,
+  "rancher": {
+    "annotations": {
+      "catalog.cattle.io/rancher-version": ">= 2.15.0-0",
+      "catalog.cattle.io/ui-extensions-version": ">= 3.0.0 < 4.0.0",
+      "catalog.cattle.io/display-name": "Mission Control"
+    }
+  },
+  "scripts": {},
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@vue/cli-plugin-babel": "5.0.9",
+    "@vue/cli-service": "5.0.8",
+    "@vue/cli-plugin-typescript": "5.0.9"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ]
+}

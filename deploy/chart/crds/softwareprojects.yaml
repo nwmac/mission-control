@@ -1,0 +1,227 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: softwareprojects.workbench.cattle.io
+spec:
+  group: workbench.cattle.io
+  scope: Namespaced
+  names:
+    kind: SoftwareProject
+    listKind: SoftwareProjectList
+    plural: softwareprojects
+    singular: softwareproject
+    shortNames: [swp]
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - { name: Repository, type: string, jsonPath: .spec.repository }
+        - { name: Plan, type: string, jsonPath: .spec.releasePlan }
+        - { name: Token, type: string, priority: 1, jsonPath: .spec.githubToken }
+        - { name: Issues, type: integer, jsonPath: .status.openIssues }
+        - { name: PRs, type: integer, jsonPath: .status.openPullRequests }
+        - { name: Synced, type: string, jsonPath: '.status.conditions[?(@.type=="Synced")].status' }
+        - { name: Last Sync, type: date, jsonPath: .status.lastSyncTime }
+        - { name: Message, type: string, priority: 1, jsonPath: '.status.conditions[?(@.type=="Synced")].message' }
+      schema:
+        openAPIV3Schema:
+          type: object
+          required: [spec]
+          properties:
+            apiVersion: { type: string }
+            kind: { type: string }
+            metadata: { type: object }
+            spec:
+              type: object
+              required: [repository]
+              properties:
+                repository:
+                  description: GitHub repository as owner/name. Cannot be changed; create another project instead.
+                  type: string
+                  maxLength: 140
+                  pattern: '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$'
+                  x-kubernetes-validations:
+                    - rule: self == oldSelf
+                      message: repository cannot be changed; create another project instead
+                displayName:
+                  description: Name shown in the UI. Defaults to the resource's name.
+                  type: string
+                  maxLength: 200
+                boardURL:
+                  description: Project board. GitHub Projects boards are cached; any other link is just a link.
+                  type: string
+                  maxLength: 2000
+                  pattern: '^https?://[^/\s]+'
+                releasePlan:
+                  description: >-
+                    No longer used: milestones have their own key dates, which a ReleasePlan can fill
+                    in. Kept so that the UI can offer to copy the plan's dates to the milestones.
+                  type: string
+                  maxLength: 253
+                githubToken:
+                  description: >-
+                    Name of the GitHub token to read the repository and board with. The token itself
+                    is kept, encrypted, by the backend. Nothing is synced without one.
+                  type: string
+                  maxLength: 63
+                  pattern: '^[A-Za-z0-9]([A-Za-z0-9 ._-]{0,61}[A-Za-z0-9])?$'
+                releaseDates:
+                  description: >-
+                    Dates of milestones, by title, each optional. The release date overrides the due
+                    date on GitHub; the others are the key dates before the release.
+                  type: array
+                  maxItems: 500
+                  x-kubernetes-list-type: map
+                  x-kubernetes-list-map-keys: [milestone]
+                  items:
+                    type: object
+                    required: [milestone]
+                    properties:
+                      milestone: { type: string, minLength: 1, maxLength: 255 }
+                      date:
+                        description: Release date, e.g. 2026-12-16. Without it, the due date on GitHub.
+                        type: string
+                        format: date
+                      featureComplete:
+                        description: Feature Complete, e.g. 2026-11-20
+                        type: string
+                        format: date
+                      bugComplete:
+                        description: Bug Complete
+                        type: string
+                        format: date
+                      codeComplete:
+                        description: Code Complete
+                        type: string
+                        format: date
+                      codeFreeze:
+                        description: Code Freeze
+                        type: string
+                        format: date
+                    x-kubernetes-validations:
+                      - rule: "has(self.date) || has(self.featureComplete) || has(self.bugComplete) || has(self.codeComplete) || has(self.codeFreeze)"
+                        message: a milestone needs at least one date
+                      - rule: "!has(self.date) || ((!has(self.featureComplete) || self.featureComplete <= self.date) && (!has(self.bugComplete) || self.bugComplete <= self.date) && (!has(self.codeComplete) || self.codeComplete <= self.date) && (!has(self.codeFreeze) || self.codeFreeze <= self.date))"
+                        message: key dates must be on or before the release date
+                reports:
+                  description: How the issue reports read this project's labels. An absent list means the default.
+                  type: object
+                  properties:
+                    bugLabels:
+                      description: Labels that make an issue a bug
+                      type: array
+                      maxItems: 50
+                      items: { type: string, minLength: 1, maxLength: 100 }
+                    featureLabels:
+                      description: Labels that make an issue an enhancement
+                      type: array
+                      maxItems: 50
+                      items: { type: string, minLength: 1, maxLength: 100 }
+                    debtLabels:
+                      description: Labels that make an issue tech debt
+                      type: array
+                      maxItems: 50
+                      items: { type: string, minLength: 1, maxLength: 100 }
+                    trackedLabels:
+                      description: Labels counted one by one when comparing releases
+                      type: array
+                      maxItems: 50
+                      items: { type: string, minLength: 1, maxLength: 100 }
+                    areaPrefixes:
+                      description: Labels starting with one of these are areas, e.g. area/
+                      type: array
+                      maxItems: 50
+                      items: { type: string, minLength: 1, maxLength: 100 }
+                issues:
+                  description: >-
+                    Which issues belong to the project. Pull requests and releases always come from
+                    the repository above; issues, milestones and labels from this one.
+                  type: object
+                  properties:
+                    repository:
+                      description: Repository with the issues as owner/name, if it is not the one above.
+                      type: string
+                      maxLength: 140
+                      pattern: '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$'
+                    labels:
+                      description: Only issues with one of these labels belong to the project. All of them if empty.
+                      type: array
+                      maxItems: 20
+                      items: { type: string, minLength: 1, maxLength: 100 }
+                workflow:
+                  description: >-
+                    How the statuses of the project board map to those of the DevelopmentWorkflow.
+                    Statuses are referred to by ID.
+                  type: object
+                  properties:
+                    field:
+                      description: Single-select field of the board that holds the status. Defaults to Status.
+                      type: string
+                      maxLength: 200
+                    statuses:
+                      description: Board statuses that are not listed map to the status of the same name, if there is one.
+                      type: array
+                      maxItems: 50
+                      x-kubernetes-list-type: map
+                      x-kubernetes-list-map-keys: [option]
+                      items:
+                        type: object
+                        required: [option]
+                        properties:
+                          option:
+                            description: Name of the status on the board
+                            type: string
+                            minLength: 1
+                            maxLength: 200
+                          optionID:
+                            description: ID of the status on GitHub, which finds it when it has been renamed
+                            type: string
+                            maxLength: 100
+                          status:
+                            description: Status of the workflow. Leave it out to keep these issues out of the workflow.
+                            type: string
+                            maxLength: 40
+                    noStatus:
+                      description: Status of issues that have none on the board
+                      type: string
+                      maxLength: 40
+                    notOnBoard:
+                      description: Status of open issues that are not on the board
+                      type: string
+                      maxLength: 40
+                    limits:
+                      description: Limits that differ from those of the DevelopmentWorkflow. 0 is no limit.
+                      type: array
+                      maxItems: 8
+                      x-kubernetes-list-type: map
+                      x-kubernetes-list-map-keys: [status]
+                      items:
+                        type: object
+                        required: [status, limit]
+                        properties:
+                          status: { type: string, maxLength: 40 }
+                          limit: { type: integer, format: int64, minimum: 0, maximum: 9999 }
+            status:
+              type: object
+              properties:
+                observedGeneration: { type: integer, format: int64 }
+                openIssues: { type: integer }
+                openPullRequests: { type: integer }
+                lastSyncTime: { type: string, format: date-time }
+                conditions:
+                  type: array
+                  x-kubernetes-list-type: map
+                  x-kubernetes-list-map-keys: [type]
+                  items:
+                    type: object
+                    required: [type, status, reason, message, lastTransitionTime]
+                    properties:
+                      type: { type: string }
+                      status: { type: string, enum: ["True", "False", "Unknown"] }
+                      reason: { type: string }
+                      message: { type: string }
+                      observedGeneration: { type: integer, format: int64 }
+                      lastTransitionTime: { type: string, format: date-time }

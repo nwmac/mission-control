@@ -1,0 +1,14 @@
+Workbench {{ include "workbench.version" . }} deployed to {{ .Release.Namespace }}.
+
+Backend (through Rancher):
+  /k8s/clusters/local/api/v1/namespaces/{{ .Release.Namespace }}/services/http:{{ include "workbench.fullname" . }}:{{ .Values.service.port }}/proxy/api/version
+{{- if .Values.plugin.enabled }}
+
+Extension registered as UIPlugin "{{ .Values.plugin.name }}" v{{ include "workbench.version" . }}.
+Reload the Rancher UI to pick up the new version.
+{{- else }}
+
+Extension NOT registered (plugin.enabled=false). Use `make ui-dev` and point the
+UI at this namespace:
+  localStorage.setItem('workbench.backend', JSON.stringify({ namespace: '{{ .Release.Namespace }}' }))
+{{- end }}

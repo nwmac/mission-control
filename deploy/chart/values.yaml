@@ -1,0 +1,89 @@
+# The release version. Drives BOTH the image tag (unless image.tag is set) and
+# the UIPlugin version Rancher loads. Rancher caches extensions by version, so
+# every release needs a new version (make bump V=x.y.z).
+version: ""
+
+image:
+  repository: ghcr.io/nwmac/mission-control
+  tag: ""            # defaults to .Values.version
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# Override the container command (used by values-dev.yaml). Empty = image default.
+command: []
+
+probes:
+  enabled: true
+
+logLevel: info       # or debug
+
+# GitHub tokens are added in the UI (Mission Control settings) and chosen per project.
+github:
+  apiUrl: ""                 # default https://api.github.com; set for GitHub Enterprise
+  syncIntervalMinutes: 15    # how often projects are brought up to date; 0 = only by hand
+
+service:
+  port: 8080
+
+# Register the extension with Rancher. Requires this chart to be installed in
+# Rancher's own ("local") cluster, because Rancher fetches the bundle from the
+# in-cluster Service URL.
+plugin:
+  enabled: true
+  name: workbench    # must match extension/pkg/workbench/package.json "name"
+  namespace: cattle-ui-plugin-system
+  noCache: false     # true only while debugging plugin loading
+  # Copied from extension/pkg/workbench/package.json rancher.annotations by
+  # the Makefile; these defaults keep a plain `helm install` working.
+  metadata:
+    catalog.cattle.io/rancher-version: ">= 2.15.0-0"
+    catalog.cattle.io/ui-extensions-version: ">= 3.0.0 < 4.0.0"
+    catalog.cattle.io/display-name: Mission Control
+
+# Who may reach the backend (gate-level auth). Users reach it through
+# Rancher -> kube-apiserver service proxy, so Kubernetes RBAC on
+# `services/proxy` is the gate. Cluster owners/admins already have it.
+# Rancher impersonates users as their Rancher user ID (u-xxxxx) and their
+# auth-provider groups, e.g.:
+#   - kind: Group
+#     name: "okta_group://workbench-users"
+#   - kind: User
+#     name: "u-abc12"
+rbac:
+  create: true
+  subjects: []
+
+# SQLite holds the GitHub cache, which can be read again, and the GitHub tokens, which
+# would have to be entered again. Without persistence every restart loses both.
+persistence:
+  enabled: true
+  size: 1Gi
+  storageClass: ""
+
+# Optional: restrict who can connect to the pod directly. Without this, any pod
+# in the cluster can bypass Rancher and call the ClusterIP Service.
+# The kube-apiserver connects from control-plane node IPs, which differ per
+# cluster, so you must list them.
+networkPolicy:
+  enabled: false
+  apiServerCIDRs: []        # e.g. ["10.0.0.0/24"]
+
+podSecurityContext:
+  runAsNonRoot: true
+  fsGroup: 65532             # the image's user, so that it can write to the volume
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 256Mi

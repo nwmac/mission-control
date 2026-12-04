@@ -1,0 +1,24 @@
+{{- if .Values.plugin.enabled }}
+{{- $version := include "workbench.version" . -}}
+{{- $endpoint := printf "http://%s.%s.svc:%v/plugin/%s-%s" (include "workbench.fullname" .) .Release.Namespace .Values.service.port .Values.plugin.name $version -}}
+# Tells Rancher to load the extension bundle served by this release's pod.
+# Same shape as the UIPlugin in Rancher's official ui-plugin-server chart.
+apiVersion: catalog.cattle.io/v1
+kind: UIPlugin
+metadata:
+  name: {{ .Values.plugin.name }}
+  namespace: {{ .Values.plugin.namespace }}
+  labels: {{- include "workbench.labels" . | nindent 4 }}
+spec:
+  plugin:
+    name: {{ .Values.plugin.name }}
+    version: {{ $version | quote }}
+    endpoint: {{ $endpoint | quote }}
+    compressedEndpoint: {{ printf "%s.tgz" $endpoint | quote }}
+    noCache: {{ .Values.plugin.noCache }}
+    noAuth: false
+    metadata:
+      {{- range $k, $v := .Values.plugin.metadata }}
+      {{ $k }}: {{ $v | quote }}
+      {{- end }}
+{{- end }}

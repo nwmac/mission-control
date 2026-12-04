@@ -1,0 +1,8 @@
+.env
+.DS_Store
+backend/*.db
+backend/*.db-*
+.okteto/
+.import.json
+backend/*.db.key
+/dist/

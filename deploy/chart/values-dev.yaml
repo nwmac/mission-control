@@ -1,0 +1,37 @@
+# Dev deploys (make dev-deploy) into your own namespace.
+#
+# No image build or registry needed: the pod starts as an idle Go toolchain
+# container, and `make dev-up` (Okteto) swaps in the dev container that syncs
+# ./backend and runs it with auto-rebuild (backend/dev.sh). The UI comes from
+# `make ui-dev`, so no UIPlugin is registered.
+image:
+  repository: golang
+  tag: "1.26"
+  pullPolicy: IfNotPresent
+
+command: ["sleep", "infinity"]
+
+probes:
+  enabled: false
+
+plugin:
+  enabled: false
+
+logLevel: debug
+
+# The database is on Okteto's own volume (okteto.yml)
+persistence:
+  enabled: false
+
+podSecurityContext:
+  runAsNonRoot: false
+
+securityContext:
+  readOnlyRootFilesystem: false
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 2Gi
