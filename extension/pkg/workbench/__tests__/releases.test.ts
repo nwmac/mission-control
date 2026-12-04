@@ -1,6 +1,6 @@
 import type { Milestone, Project, ReleasePlan } from '../composables/useBackend';
 import {
-  allReleases, busyWeeks, focusReleases, gaps, keyDates, milestoneSteps, nextReleases, parseVersion, planFor, releaseKind, weekOf
+  allReleases, busyWeeks, focusReleases, gaps, horizonEnd, keyDates, milestoneSteps, nextReleases, parseVersion, planFor, releaseKind, weekOf, withinHorizon
 } from '../utils/releases';
 import { axisBetween } from '../utils/schedule';
 
@@ -132,5 +132,22 @@ describe('key dates', () => {
     const a = axisBetween(new Date('2026-12-01'), new Date('2026-12-31'));
 
     expect([a.pos(new Date('2026-01-01')), a.pos(new Date('2026-12-16')), a.pos(new Date('2027-05-01'))]).toStrictEqual([0, 50, 100]);
+  });
+});
+
+describe('horizons', () => {
+  const list = [ms('late', '2026-11-20'), ms('soon', '2026-12-15'), ms('edge', '2027-02-28'), ms('march', '2027-03-01'), ms('may', '2027-05-30'), ms('later', '2027-11-30'), ms('far', '2027-12-01')];
+
+  it('ends whole months after today', () => {
+    expect(horizonEnd('3', today)?.toISOString().slice(0, 10)).toBe('2027-02-28');
+    expect(horizonEnd('12', today)?.toISOString().slice(0, 10)).toBe('2027-11-30');
+    expect(horizonEnd('all', today)).toBeUndefined();
+  });
+
+  it('keeps overdue releases and those due by the end', () => {
+    expect(withinHorizon(list, '3', today).map((m) => m.title)).toStrictEqual(['late', 'soon', 'edge']);
+    expect(withinHorizon(list, '6', today).map((m) => m.title)).toStrictEqual(['late', 'soon', 'edge', 'march', 'may']);
+    expect(withinHorizon(list, '12', today).map((m) => m.title)).toStrictEqual(['late', 'soon', 'edge', 'march', 'may', 'later']);
+    expect(withinHorizon(list, 'all', today)).toHaveLength(7);
   });
 });

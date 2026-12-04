@@ -121,9 +121,18 @@ func TestAvatar(t *testing.T) {
 	if err := h.st.SetGitHub(t.Context(), row.ID, &old); err != nil {
 		t.Fatal(err)
 	}
-	h.do("POST", "/projects/app/sync", nil)
-	h.syncer.Wait()
+	// no need to wait for the next sync, or to ask for one
+	h.settle()
 	if a := h.project("app").GitHub.AvatarURL; a != "https://avatars.example/acme" {
 		t.Fatalf("avatar after an older cache: %q", a)
+	}
+	// Once only: a repository whose owner has no picture is not synced again and again
+	if err := h.st.SetGitHub(t.Context(), row.ID, &old); err != nil {
+		t.Fatal(err)
+	}
+	h.gh.reset()
+	h.settle()
+	if reqs, _ := h.gh.reset(); len(reqs) != 0 {
+		t.Fatalf("synced again: %v", reqs)
 	}
 }

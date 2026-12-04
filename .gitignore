@@ -6,3 +6,4 @@ backend/*.db-*
 .import.json
 backend/*.db.key
 /dist/
+*.pdf

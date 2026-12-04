@@ -1,6 +1,6 @@
 workbench:
   productLabel: Mission Control
-  projectProductLabel: Software project
+  projectProductLabel: Software Project
   nav:
     dashboard: Dashboard
     releases: Releases
@@ -20,7 +20,7 @@ workbench:
   settings:
     title: Mission Control settings
   project:
-    back: Software projects
+    back: Software Projects
     edit: Edit project
     sync: Sync from GitHub
     board: Project board
@@ -57,6 +57,10 @@ workbench:
     nextSameDay: Next release on this day
     position: "{n} of {count}"
     closedOf: "{closed} of {total} closed"
+    horizon:
+      all: All
+      months: "{count} months"
+      none: "No releases in the next {count} months"
     timeline: Schedule
     today: Today
     until: "Until {step}"
@@ -99,14 +103,14 @@ workbench:
     missed: Overdue
     inDays: "{count, plural, =0 {Today} =1 {In 1 working day} other {In # working days}}"
   projects:
-    title: Software projects
+    title: Software Projects
     count: "{count, plural, =0 {No projects yet} =1 {1 project} other {# projects}}"
     add: Add project
     legacy: "{count, plural, =1 {1 project or release plan is} other {# projects and release plans are}} still in the old database. Run `make import` to turn them into resources."
     tabProjects: Projects
     tabSchedule: Schedule
     tabWorkflow: Workflow
-    emptyTitle: No software projects yet
+    emptyTitle: No Software Projects yet
     emptyBody: Add a project from its GitHub repository to see it here.
   workflow:
     title: Development workflow
@@ -388,6 +392,9 @@ workbench:
     never: Not synced yet
     incomplete: Sync incomplete
     ok: "Synced {when}"
+  breadcrumb:
+    label: Where you are
+    settings: Settings
   list:
     views:
       cards: Cards
@@ -423,8 +430,8 @@ workbench:
     issueRepoInvalid: Enter a GitHub repository, e.g. https://github.com/harvester/harvester
     issueLabels: Only issues with one of these labels
     issueLabelsHelp: All issues if empty. Changing these reads the issues again.
-    addTitle: Add software project
-    editTitle: Edit software project
+    addTitle: Add Software Project
+    editTitle: Edit Software Project
     addHelp: Paste a GitHub repository URL. All its issues, PRs, labels, milestones and releases are read once, and then kept up to date.
     githubUrl: GitHub repository
     githubUrlPlaceholder: https://github.com/owner/repo

@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"slices"
 	"strings"
+	gosync "sync"
 	"time"
 
 	"k8s.io/apimachinery/pkg/api/meta"
@@ -40,10 +41,13 @@ type Controller struct {
 	// RefreshAfter is how often complete projects are brought up to date; 0 for never.
 	RefreshAfter time.Duration
 	kick         chan struct{}
+	// pictured: projects synced once since start because they had no avatar
+	pictured   map[int64]bool
+	picturedMu gosync.Mutex
 }
 
 func New(c Catalog, st *store.Store, sy Syncer, log *slog.Logger) *Controller {
-	return &Controller{Catalog: c, Store: st, Sync: sy, Log: log, RetryAfter: 15 * time.Minute, RefreshAfter: 15 * time.Minute, kick: make(chan struct{}, 1)}
+	return &Controller{Catalog: c, Store: st, Sync: sy, Log: log, RetryAfter: 15 * time.Minute, RefreshAfter: 15 * time.Minute, kick: make(chan struct{}, 1), pictured: map[int64]bool{}}
 }
 
 // Kick asks for a reconcile soon. Never blocks.
@@ -144,7 +148,7 @@ func (c *Controller) project(ctx context.Context, p kube.SoftwareProject) error 
 		c.Sync.Start(row.ID, false)
 		return nil
 	}
-	if row.Sync.Status == "never" {
+	if row.Sync.Status == "never" || c.needsAvatar(row) {
 		c.Sync.Start(row.ID, false)
 		return nil
 	}
@@ -158,6 +162,21 @@ func (c *Controller) project(ctx context.Context, p kube.SoftwareProject) error 
 		return nil
 	}
 	return c.writeStatus(ctx, p, row)
+}
+
+// needsAvatar: projects cached before avatars were get theirs now, not at their next sync.
+// Once per project, so that one without an avatar on GitHub is not synced again and again.
+func (c *Controller) needsAvatar(row store.Project) bool {
+	if row.GitHub == nil || row.GitHub.AvatarURL != "" || row.Sync.Status != "ok" {
+		return false
+	}
+	c.picturedMu.Lock()
+	defer c.picturedMu.Unlock()
+	if c.pictured[row.ID] {
+		return false
+	}
+	c.pictured[row.ID] = true
+	return true
 }
 
 func (c *Controller) writeStatus(ctx context.Context, p kube.SoftwareProject, row store.Project) error {

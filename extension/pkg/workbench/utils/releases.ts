@@ -167,6 +167,31 @@ export function nextReleases(scheduled: Milestone[], today: Date): Milestone[] {
   return first ? scheduled.filter((m) => day(m) === day(first)).sort(highestFirst) : [];
 }
 
+/** How far ahead the schedule of a project's releases looks */
+export type Horizon = 'all' | '3' | '6' | '12';
+
+export const HORIZONS: Horizon[] = ['all', '3', '6', '12'];
+
+/** The last day a horizon covers, or none for all of them. */
+export function horizonEnd(horizon: Horizon, today: Date): Date | undefined {
+  if (horizon === 'all') {
+    return undefined;
+  }
+  const t = utcDate(today);
+  const month = t.getUTCMonth() + Number(horizon);
+  // 30 November and 3 months is the end of February
+  const last = new Date(Date.UTC(t.getUTCFullYear(), month + 1, 0)).getUTCDate();
+
+  return new Date(Date.UTC(t.getUTCFullYear(), month, Math.min(t.getUTCDate(), last)));
+}
+
+/** The dated releases due by the end of the horizon. Overdue ones always stay. */
+export function withinHorizon(scheduled: Milestone[], horizon: Horizon, today: Date): Milestone[] {
+  const end = horizonEnd(horizon, today);
+
+  return end ? scheduled.filter((m) => m.dueOn && utcDate(m.dueOn) <= end) : scheduled;
+}
+
 export interface Gap {
   project: Project;
   milestones: Milestone[];

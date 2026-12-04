@@ -6,7 +6,7 @@ import { Banner } from '@components/Banner';
 import { RcButton } from '@components/RcButton';
 import CacheNotice from './CacheNotice.vue';
 import { ProjectContext } from '../composables/useProject';
-import { HOME_ROUTE } from '../config/nav';
+import HeaderBreadcrumb from './HeaderBreadcrumb.vue';
 import { issueRepo } from '../utils/download';
 import { relativeTime } from '../utils/format';
 import { useTranslation } from '../utils/i18n';
@@ -58,103 +58,106 @@ const syncText = computed(() => {
 </script>
 
 <template>
-  <Loading v-if="loading" />
-  <div
-    v-else
-    class="project-page"
-  >
-    <header class="masthead">
-      <div class="heading">
-        <router-link :to="{ name: HOME_ROUTE }">
-          <i class="icon icon-chevron-left" />
-          {{ t('workbench.project.back') }}
-        </router-link>
-        <h1 v-if="project">
-          {{ project.name }}<span
-            v-if="title"
-            class="text-muted"
-          > / {{ title }}</span>
-        </h1>
-        <a
-          v-if="project"
-          class="text-muted"
-          :href="project.github.htmlUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <i class="icon icon-github" />
-          {{ project.owner }}/{{ project.repo }}
-        </a>
-        <span
-          v-if="project?.issues"
-          class="text-muted issues"
-          data-testid="workbench-issue-source"
-        >
-          {{ t('workbench.project.issuesFrom') }}
+  <div>
+    <!-- One root (not even a comment beside it), so that the page gets the class Rancher gives it: its margins -->
+    <HeaderBreadcrumb
+      :project="project ? { id: project.id, name: project.name } : undefined"
+      :page="title"
+    />
+    <Loading v-if="loading" />
+    <div
+      v-else
+      class="project-page"
+    >
+      <header class="masthead">
+        <div class="heading">
+          <h1 v-if="project">
+            {{ project.name }}<span
+              v-if="title"
+              class="text-muted"
+            > / {{ title }}</span>
+          </h1>
           <a
-            :href="issueRepo(project).url + '/issues'"
+            v-if="project"
+            class="text-muted"
+            :href="project.github.htmlUrl"
             target="_blank"
             rel="noopener noreferrer"
-          >{{ issueRepo(project).owner }}/{{ issueRepo(project).repo }}</a><template v-if="project.issues.labels?.length">
-            {{ ' ' }}{{ t('workbench.project.withLabels', { labels: project.issues.labels.join(', '), count: project.issues.labels.length }) }}
-          </template>
-        </span>
-      </div>
-      <div
-        v-if="project"
-        class="actions"
-      >
-        <span
-          class="text-muted text-small"
-          :title="project.sync.message || ''"
+          >
+            <i class="icon icon-github" />
+            {{ project.owner }}/{{ project.repo }}
+          </a>
+          <span
+            v-if="project?.issues"
+            class="text-muted issues"
+            data-testid="workbench-issue-source"
+          >
+            {{ t('workbench.project.issuesFrom') }}
+            <a
+              :href="issueRepo(project).url + '/issues'"
+              target="_blank"
+              rel="noopener noreferrer"
+            >{{ issueRepo(project).owner }}/{{ issueRepo(project).repo }}</a><template v-if="project.issues.labels?.length">
+              {{ ' ' }}{{ t('workbench.project.withLabels', { labels: project.issues.labels.join(', '), count: project.issues.labels.length }) }}
+            </template>
+          </span>
+        </div>
+        <div
+          v-if="project"
+          class="actions"
         >
-          <i
-            v-if="project.sync.status === 'partial' || project.sync.status === 'error'"
-            class="icon icon-warning text-warning"
-          />
-          {{ syncText }}
-        </span>
-        <a
-          v-if="project.boardUrl"
-          class="btn role-secondary"
-          :href="project.boardUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-        >{{ t('workbench.project.board') }}&nbsp;<i class="icon icon-external-link" /></a>
-        <RcButton
-          variant="tertiary"
-          :aria-label="t('workbench.project.sync')"
-          :title="t('workbench.project.sync')"
-          :disabled="syncing"
-          @click="ctx.sync()"
-        >
-          <i
-            class="icon"
-            :class="syncing ? 'icon-spinner icon-spin' : 'icon-refresh'"
-          />
-        </RcButton>
-        <RcButton
-          variant="tertiary"
-          :aria-label="t('workbench.project.edit')"
-          :title="t('workbench.project.edit')"
-          @click="ctx.edit()"
-        >
-          <i class="icon icon-edit" />
-        </RcButton>
-      </div>
-    </header>
+          <span
+            class="text-muted text-small"
+            :title="project.sync.message || ''"
+          >
+            <i
+              v-if="project.sync.status === 'partial' || project.sync.status === 'error'"
+              class="icon icon-warning text-warning"
+            />
+            {{ syncText }}
+          </span>
+          <a
+            v-if="project.boardUrl"
+            class="btn role-secondary"
+            :href="project.boardUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >{{ t('workbench.project.board') }}&nbsp;<i class="icon icon-external-link" /></a>
+          <RcButton
+            variant="tertiary"
+            :aria-label="t('workbench.project.sync')"
+            :title="t('workbench.project.sync')"
+            :disabled="syncing"
+            @click="ctx.sync()"
+          >
+            <i
+              class="icon"
+              :class="syncing ? 'icon-spinner icon-spin' : 'icon-refresh'"
+            />
+          </RcButton>
+          <RcButton
+            variant="tertiary"
+            :aria-label="t('workbench.project.edit')"
+            :title="t('workbench.project.edit')"
+            @click="ctx.edit()"
+          >
+            <i class="icon icon-edit" />
+          </RcButton>
+        </div>
+      </header>
 
-    <Banner
-      v-if="errorText"
-      color="error"
-      :label="errorText"
-    />
-    <CacheNotice
-      v-if="project && (!project.cache.complete || !project.tokenOk || project.sync.status === 'error')"
-      :project="project"
-      @edit="ctx.edit()"
-    />
-    <slot v-if="project" />
+      <Banner
+        v-if="errorText"
+        color="error"
+        :label="errorText"
+      />
+      <CacheNotice
+        v-if="project && (!project.cache.complete || !project.tokenOk || project.sync.status === 'error')"
+        :project="project"
+        @edit="ctx.edit()"
+      />
+      <slot v-if="project" />
+    </div>
   </div>
 </template>
 

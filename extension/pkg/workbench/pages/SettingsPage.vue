@@ -3,7 +3,7 @@ import AboutSection from '../components/AboutSection.vue';
 import ReleasePlansSection from '../components/ReleasePlansSection.vue';
 import TokensSection from '../components/TokensSection.vue';
 import WorkflowSection from '../components/WorkflowSection.vue';
-import { HOME_ROUTE } from '../config/nav';
+import HeaderBreadcrumb from '../components/HeaderBreadcrumb.vue';
 import { useTranslation } from '../utils/i18n';
 
 const t = useTranslation();
@@ -11,13 +11,8 @@ const t = useTranslation();
 
 <template>
   <div class="settings-page">
-    <div>
-      <router-link :to="{ name: HOME_ROUTE }">
-        <i class="icon icon-chevron-left" />
-        {{ t('workbench.project.back') }}
-      </router-link>
-      <h1>{{ t('workbench.settings.title') }}</h1>
-    </div>
+    <HeaderBreadcrumb :page="t('workbench.breadcrumb.settings')" />
+    <h1>{{ t('workbench.settings.title') }}</h1>
     <TokensSection />
     <WorkflowSection />
     <ReleasePlansSection />

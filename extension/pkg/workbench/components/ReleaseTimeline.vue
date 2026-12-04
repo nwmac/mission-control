@@ -1,14 +1,21 @@
 <script setup lang="ts">
 /** Every scheduled release on one calendar, as coloured phases between its key dates. */
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Milestone } from '../composables/useBackend';
 import { calendarDate } from '../utils/format';
 import { useTranslation } from '../utils/i18n';
 import { milestoneSteps } from '../utils/releases';
 import { LEAD_DAYS, PHASE_COLORS } from '../utils/phases';
-import { StepKey, timelineAxis, utcDate, workingDaysBefore } from '../utils/schedule';
+import {
+  StepKey, timelineAxis, utcDate, workingDaysBefore, workingDaysBetween
+} from '../utils/schedule';
 
-const props = defineProps<{ milestones: Milestone[]; selected?: number }>();
+const props = defineProps<{
+  milestones: Milestone[];
+  selected?: number;
+  /** The calendar runs at least to this day, to show the whole of a chosen period */
+  until?: Date;
+}>();
 
 const emit = defineEmits<{ select: [milestone: Milestone] }>();
 
@@ -23,7 +30,7 @@ const raw = computed(() => props.milestones.map((m) => {
   };
 }));
 
-const axis = computed(() => timelineAxis([today, ...raw.value.flatMap((r) => [r.lead, ...r.steps.map((s) => s.date)])]));
+const axis = computed(() => timelineAxis([today, ...(props.until ? [props.until] : []), ...raw.value.flatMap((r) => [r.lead, ...r.steps.map((s) => s.date)])]));
 
 const rows = computed(() => raw.value.map(({ m, steps, lead }) => {
   const { pos } = axis.value;
@@ -41,9 +48,40 @@ const rows = computed(() => raw.value.map(({ m, steps, lead }) => {
         tip:   `${ t(`workbench.steps.${ s.key }`) }: ${ calendarDate(s.date, 'weekday') }`,
       };
     }),
-    end: pos(steps[steps.length - 1].date),
+    end:   pos(steps[steps.length - 1].date),
+    // for the card that shows all of its dates
+    dates: steps.map((s) => ({
+      key:  s.key,
+      date: calendarDate(s.date, 'long'),
+      past: s.date < today,
+      when: s.date.getTime() === today.getTime() ? t('workbench.releases.today') : (s.date > today ? t('workbench.list.inDays', { count: workingDaysBetween(today, s.date) }) : ''),
+    })),
   };
 }));
+
+type Row = typeof rows.value[number];
+
+/** The card with all of a release's dates, by its marker or its title */
+const CARD_WIDTH = 300;
+const peek = ref<{ row: Row; left: number; top: number; above: boolean } | null>(null);
+
+function show(row: Row, e: Event) {
+  const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+  const above = r.bottom + 240 > window.innerHeight;
+  const left = Math.min(Math.max(r.left + r.width / 2 - CARD_WIDTH / 2, 8), window.innerWidth - CARD_WIDTH - 8);
+
+  peek.value = {
+    row, left, top: above ? r.top - 8 : r.bottom + 8, above
+  };
+}
+
+function hide() {
+  peek.value = null;
+}
+
+// It is placed on the window, so it would stay behind on scrolling
+onMounted(() => window.addEventListener('scroll', hide, true));
+onBeforeUnmount(() => window.removeEventListener('scroll', hide, true));
 
 // Releases of different kinds can have different steps
 const legend = computed(() => {
@@ -82,8 +120,14 @@ const monthLabel = (d: Date, width: number) => d.toLocaleDateString(undefined, {
       :aria-pressed="r.m.number === selected"
       data-testid="workbench-timeline-row"
       @click="emit('select', r.m)"
+      @focus="show(r, $event)"
+      @blur="hide"
     >
-      <span class="track-label">
+      <span
+        class="track-label"
+        @mouseenter="show(r, $event)"
+        @mouseleave="hide"
+      >
         <strong>{{ r.m.title }}</strong>
         <span class="text-muted">{{ calendarDate(r.m.dueOn) }}</span>
       </span>
@@ -105,6 +149,8 @@ const monthLabel = (d: Date, width: number) => d.toLocaleDateString(undefined, {
         <span
           class="flag"
           :style="{ left: `${ r.end }%` }"
+          @mouseenter="show(r, $event)"
+          @mouseleave="hide"
         />
         <span
           class="today"
@@ -112,6 +158,42 @@ const monthLabel = (d: Date, width: number) => d.toLocaleDateString(undefined, {
         />
       </span>
     </button>
+
+    <Teleport to="body">
+      <div
+        v-if="peek"
+        class="release-card"
+        :class="{ above: peek.above }"
+        :style="{ left: `${ peek.left }px`, top: `${ peek.top }px`, width: `${ CARD_WIDTH }px` }"
+        role="tooltip"
+        data-testid="workbench-timeline-card"
+      >
+        <div class="card-head">
+          <strong>{{ peek.row.m.title }}</strong>
+          <span class="text-muted">{{ t('workbench.releases.closedOf', { closed: peek.row.m.closedIssues, total: peek.row.m.openIssues + peek.row.m.closedIssues }) }}</span>
+        </div>
+        <ol>
+          <li
+            v-for="d in peek.row.dates"
+            :key="d.key"
+            :class="{ past: d.past, release: d.key === 'release' }"
+          >
+            <span class="step"><i
+              class="swatch"
+              :style="{ background: PHASE_COLORS[d.key] }"
+            />{{ t(`workbench.steps.${ d.key }`) }}</span>
+            <span class="date"><i
+              v-if="d.past"
+              class="icon icon-checkmark"
+            />{{ d.date }}</span>
+            <span
+              v-if="d.when"
+              class="when text-muted"
+            >{{ d.when }}</span>
+          </li>
+        </ol>
+      </div>
+    </Teleport>
 
     <div
       v-if="legend.length > 1"
@@ -237,6 +319,7 @@ const monthLabel = (d: Date, width: number) => d.toLocaleDateString(undefined, {
 
 .flag {
   position: absolute;
+  cursor: default;
   top: 24px;
   width: 16px;
   height: 16px;
@@ -244,6 +327,86 @@ const monthLabel = (d: Date, width: number) => d.toLocaleDateString(undefined, {
   background: var(--body-bg);
   border: 4px solid var(--body-text);
   transform: rotate(45deg);
+}
+
+.track-label {
+  cursor: default;
+}
+
+// On the page, over everything but dialogs
+.release-card {
+  position: fixed;
+  z-index: 50;
+  padding: 12px 14px;
+  background: var(--body-bg);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--border-radius-md);
+  box-shadow: 0 6px 20px var(--shadow, rgba(0, 0, 0, 0.18));
+  color: var(--body-text);
+  font-size: 13px;
+  pointer-events: none;
+
+  &.above {
+    transform: translateY(-100%);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 14px;
+
+    .text-muted {
+      font-size: 12px;
+    }
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: contents;
+
+    &.past .step,
+    &.past .date {
+      color: var(--input-label);
+    }
+
+    &.release .step,
+    &.release .date {
+      font-weight: 600;
+    }
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+  }
+
+  .date {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .when {
+    grid-column: 1 / 3;
+    margin-top: -4px;
+    padding-left: 18px;
+    font-size: 12px;
+  }
+
+  .date .icon {
+    margin-right: 6px;
+    font-size: 11px;
+  }
 }
 
 .legend {

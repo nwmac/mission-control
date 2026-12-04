@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { useShell } from '@shell/apis';
 import { Banner } from '@components/Banner';
 import { RcButton } from '@components/RcButton';
+import ButtonGroup from '@shell/components/ButtonGroup.vue';
 import MilestoneProgress from '../components/MilestoneProgress.vue';
 import PanelCard from '../components/PanelCard.vue';
 import ProjectPage from '../components/ProjectPage.vue';
@@ -19,7 +20,9 @@ import { calendarDate } from '../utils/format';
 import { useTranslation } from '../utils/i18n';
 import { readiness } from '../utils/flow/readiness';
 import { labelRules } from '../utils/reports/history';
-import { nextReleases, planFor } from '../utils/releases';
+import {
+  Horizon, HORIZONS, horizonEnd, nextReleases, planFor, withinHorizon
+} from '../utils/releases';
 import type { ReleaseDate } from '../utils/resources';
 import { schedule, utcDate } from '../utils/schedule';
 
@@ -43,6 +46,29 @@ const shipped = computed(() => milestones.value
 
 // Several releases can share the next release day
 const next = computed(() => nextReleases(scheduled.value, new Date()));
+
+// How far ahead the schedule looks; remembered in this browser
+const HORIZON_KEY = 'workbench.releasesHorizon';
+const horizon = ref<Horizon>((() => {
+  try {
+    const v = window.localStorage.getItem(HORIZON_KEY) as Horizon;
+
+    return HORIZONS.includes(v) ? v : '6';
+  } catch {
+    return '6';
+  }
+})());
+
+watch(horizon, (v) => {
+  try {
+    window.localStorage.setItem(HORIZON_KEY, v);
+  } catch {
+    // only a convenience
+  }
+});
+const horizonOptions = HORIZONS.map((value) => ({ value, label: t(`workbench.releases.horizon.${ value === 'all' ? 'all' : 'months' }`, { count: Number(value) }) }));
+const inHorizon = computed(() => withinHorizon(scheduled.value, horizon.value, new Date()));
+const horizonUntil = computed(() => horizonEnd(horizon.value, new Date()));
 
 const selectedNumber = ref<number | null>(null);
 const selected = computed(() => scheduled.value.find((m) => m.number === selectedNumber.value) ?? next.value[0]);
@@ -184,11 +210,27 @@ async function copyPlan() {
       v-if="scheduled.length"
       :title="t('workbench.releases.timeline')"
     >
+      <template #extra>
+        <ButtonGroup
+          v-model:value="horizon"
+          :options="horizonOptions"
+          size="small"
+          data-testid="workbench-timeline-horizon"
+        />
+      </template>
       <ReleaseTimeline
-        :milestones="scheduled"
+        v-if="inHorizon.length"
+        :milestones="inHorizon"
         :selected="selected?.number"
+        :until="horizonUntil"
         @select="(m) => selectedNumber = m.number"
       />
+      <p
+        v-else
+        class="text-muted"
+      >
+        {{ t('workbench.releases.horizon.none', { count: Number(horizon) }) }}
+      </p>
     </PanelCard>
 
     <PanelCard

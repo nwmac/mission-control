@@ -10,6 +10,7 @@ import Tabbed from '@shell/components/Tabbed/index.vue';
 import { Banner } from '@components/Banner';
 import { RcButton } from '@components/RcButton';
 import ButtonGroup from '@shell/components/ButtonGroup.vue';
+import HeaderBreadcrumb from '../components/HeaderBreadcrumb.vue';
 import ProjectCard from '../components/ProjectCard.vue';
 import ProjectList from '../components/ProjectList.vue';
 import ProjectDialog from '../components/ProjectDialog.vue';
@@ -158,140 +159,145 @@ onMounted(load);
 </script>
 
 <template>
-  <Loading v-if="loading" />
-  <div
-    v-else
-    class="projects-page"
-  >
-    <header class="masthead">
-      <div>
-        <h1>{{ t('workbench.projects.title') }}</h1>
-        <p class="text-muted">
-          {{ t('workbench.projects.count', { count: projects.length }) }}
-        </p>
-      </div>
-      <div class="masthead-right">
-        <RcButton
-          variant="primary"
-          data-testid="workbench-add-project"
-          @click="openAdd"
-        >
-          <i class="icon icon-plus" />
-          {{ t('workbench.projects.add') }}
-        </RcButton>
-        <RcButton
-          variant="tertiary"
-          :aria-label="t('workbench.settings.title')"
-          :title="t('workbench.settings.title')"
-          data-testid="workbench-settings"
-          @click="router.push({ name: SETTINGS_ROUTE })"
-        >
-          <i class="icon icon-gear" />
-        </RcButton>
-      </div>
-    </header>
-
-    <Banner
-      v-if="error"
-      color="error"
-      :label="errorText"
-      :closable="true"
-      @close="error = null"
-    />
-
-    <Banner
-      v-if="versionInfo?.legacyPending"
-      color="warning"
-      :label="t('workbench.projects.legacy', { count: versionInfo.legacyPending })"
-    />
-
-    <Tabbed
-      class="tabs-view"
-      :flat="true"
-      :remove-borders="true"
-      :show-extension-tabs="false"
-      default-tab="projects"
+  <div>
+    <!-- One root (not even a comment beside it), so that the page gets the class Rancher gives it: its margins -->
+    <HeaderBreadcrumb />
+    <Loading v-if="loading" />
+    <div
+      v-else
+      class="projects-page"
     >
-      <Tab
-        name="projects"
-        :weight="3"
-        :label="t('workbench.projects.tabProjects')"
-        :show-header="false"
-      >
-        <div
-          v-if="!projects.length && !error"
-          class="empty"
-        >
-          <i class="icon icon-github icon-4x text-muted" />
-          <h3>{{ t('workbench.projects.emptyTitle') }}</h3>
+      <header class="masthead">
+        <div>
+          <h1>{{ t('workbench.projects.title') }}</h1>
           <p class="text-muted">
-            {{ t('workbench.projects.emptyBody') }}
+            {{ t('workbench.projects.count', { count: projects.length }) }}
           </p>
+        </div>
+        <div class="masthead-right">
           <RcButton
             variant="primary"
+            data-testid="workbench-add-project"
             @click="openAdd"
           >
+            <i class="icon icon-plus" />
             {{ t('workbench.projects.add') }}
           </RcButton>
-        </div>
-
-        <template v-else>
-          <ButtonGroup
-            v-model:value="view"
-            class="view-switch"
-            :options="VIEWS.map((value) => ({ value, tooltip: t(`workbench.list.views.${ value }`), icon: value === 'cards' ? 'icon-apps' : 'icon-list-flat' }))"
-            data-testid="workbench-projects-view"
-          />
-          <ProjectList
-            v-if="view === 'list'"
-            :projects="sorted"
-            :milestones="milestones"
-            @edit="openEdit"
-            @sync="sync"
-            @remove="openDelete"
-          />
-          <div
-            v-else
-            class="grid"
+          <RcButton
+            variant="tertiary"
+            :aria-label="t('workbench.settings.title')"
+            :title="t('workbench.settings.title')"
+            data-testid="workbench-settings"
+            @click="router.push({ name: SETTINGS_ROUTE })"
           >
-            <ProjectCard
-              v-for="p in sorted"
-              :key="p.id"
-              :project="p"
+            <i class="icon icon-gear" />
+          </RcButton>
+        </div>
+      </header>
 
+      <Banner
+        v-if="error"
+        color="error"
+        :label="errorText"
+        :closable="true"
+        @close="error = null"
+      />
+
+      <Banner
+        v-if="versionInfo?.legacyPending"
+        color="warning"
+        :label="t('workbench.projects.legacy', { count: versionInfo.legacyPending })"
+      />
+
+      <Tabbed
+        class="tabs-view"
+        :flat="true"
+        :remove-borders="true"
+        :show-extension-tabs="false"
+        default-tab="projects"
+      >
+        <Tab
+          name="projects"
+          :weight="3"
+          :label="t('workbench.projects.tabProjects')"
+          :show-header="false"
+        >
+          <div
+            v-if="!projects.length && !error"
+            class="empty"
+          >
+            <i class="icon icon-github icon-4x text-muted" />
+            <h3>{{ t('workbench.projects.emptyTitle') }}</h3>
+            <p class="text-muted">
+              {{ t('workbench.projects.emptyBody') }}
+            </p>
+            <RcButton
+              variant="primary"
+              @click="openAdd"
+            >
+              {{ t('workbench.projects.add') }}
+            </RcButton>
+          </div>
+
+          <template v-else>
+            <ButtonGroup
+              v-model:value="view"
+              class="view-switch"
+              :options="VIEWS.map((value) => ({ value, tooltip: t(`workbench.list.views.${ value }`), icon: value === 'cards' ? 'icon-apps' : 'icon-list-flat' }))"
+              size="small"
+              data-testid="workbench-projects-view"
+            />
+            <ProjectList
+              v-if="view === 'list'"
+              :projects="sorted"
+              :milestones="milestones"
               @edit="openEdit"
               @sync="sync"
               @remove="openDelete"
             />
-          </div>
-        </template>
-      </Tab>
-      <Tab
-        name="workflow"
-        :weight="1"
-        :label="t('workbench.projects.tabWorkflow')"
-        :show-header="false"
-        @active="workflowOpened = true"
-      >
-        <WorkflowTab
-          v-if="workflowOpened"
-          :projects="sorted"
-        />
-      </Tab>
-      <Tab
-        name="schedule"
-        :weight="2"
-        :label="t('workbench.projects.tabSchedule')"
-        :show-header="false"
-      >
-        <ScheduleView
-          :projects="projects"
-          :milestones="milestones"
-          @changed="load"
-          @edit="openEdit"
-        />
-      </Tab>
-    </Tabbed>
+            <div
+              v-else
+              class="grid"
+            >
+              <ProjectCard
+                v-for="p in sorted"
+                :key="p.id"
+                :project="p"
+
+                @edit="openEdit"
+                @sync="sync"
+                @remove="openDelete"
+              />
+            </div>
+          </template>
+        </Tab>
+        <Tab
+          name="workflow"
+          :weight="1"
+          :label="t('workbench.projects.tabWorkflow')"
+          :show-header="false"
+          @active="workflowOpened = true"
+        >
+          <WorkflowTab
+            v-if="workflowOpened"
+            :projects="sorted"
+          />
+        </Tab>
+        <Tab
+          name="schedule"
+          :weight="2"
+          :label="t('workbench.projects.tabSchedule')"
+          :show-header="false"
+        >
+          <ScheduleView
+            :projects="projects"
+            :milestones="milestones"
+            @changed="load"
+            @edit="openEdit"
+          />
+        </Tab>
+      </Tabbed>
+    </div>
   </div>
 </template>
 
